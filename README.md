@@ -194,8 +194,9 @@ HAUL_NOTARY_PROFILE=haul-notary \
   scripts/sign_notarize.sh          # sign, notarize and make the DMG in dist/
 ```
 
-On Windows, with Visual Studio's **Desktop development with C++** workload
-installed, including the **C++ ATL for latest v143 build tools** component:
+On Windows, with Flutter 3.50 or newer and Visual Studio's **Desktop development
+with C++** workload installed, including the **C++ ATL for latest v143 build
+tools** component:
 
 ```
 cd app
