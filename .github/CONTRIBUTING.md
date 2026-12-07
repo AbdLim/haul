@@ -31,7 +31,7 @@ The repository is a small monorepo:
 ```
 app/                        the Flutter app (Cubits, widgets layer only)
 packages/download_engine/   the download engine, pure Dart
-extension/                  the Chrome and Firefox extension, plain JavaScript
+extension/                  the Chrome, Firefox and Opera extensions, plain JavaScript
 scripts/                    release, signing and packaging scripts
 ```
 

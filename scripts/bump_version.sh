@@ -5,7 +5,7 @@
 #
 # - app/pubspec.yaml (the version, and the build number goes up by one)
 # - app/lib/app/version.dart (what Settings, About shows)
-# - extension/manifest.chrome.json and manifest.firefox.json
+# - extension/manifest.chrome.json, manifest.firefox.json and manifest.opera.json
 # - .github/CHANGELOG.md: a dated section for the version is started under
 #   "Unreleased", so what you wrote there becomes that release's notes
 #
@@ -33,7 +33,7 @@ next_build=$((build + 1))
 
 perl -pi -e "s/^version:\\s*\\S+/version: $version+$next_build/" app/pubspec.yaml
 perl -pi -e "s/appVersion = '[^']*'/appVersion = '$version'/" app/lib/app/version.dart
-for m in extension/manifest.chrome.json extension/manifest.firefox.json; do
+for m in extension/manifest.chrome.json extension/manifest.firefox.json extension/manifest.opera.json; do
   perl -pi -e "s/\"version\":\\s*\"[^\"]*\"/\"version\": \"$version\"/" "$m"
 done
 

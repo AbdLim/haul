@@ -20,7 +20,7 @@ function filesNamedBy(manifest) {
   return [...files].filter(Boolean);
 }
 
-for (const target of ['chrome', 'firefox']) {
+for (const target of ['chrome', 'firefox', 'opera']) {
   test(`${target}: the build holds every file the manifest names`, () => {
     execFileSync(path.join(root, 'build.sh'), [target], { stdio: 'pipe' });
     const dir = path.join(root, 'dist', target);
@@ -50,6 +50,12 @@ test('the Firefox manifest differs only where Firefox needs it', () => {
   assert.match(f.browser_specific_settings.gecko.id, /@/);
 });
 
+test('the Opera manifest uses the Chromium extension APIs', () => {
+  const c = JSON.parse(fs.readFileSync(path.join(root, 'manifest.chrome.json')));
+  const o = JSON.parse(fs.readFileSync(path.join(root, 'manifest.opera.json')));
+  assert.deepEqual(o, c);
+});
+
 test('Firefox loads the shared code before the background script', () => {
   const f = JSON.parse(fs.readFileSync(path.join(root, 'manifest.firefox.json')));
   const scripts = f.background.scripts;
@@ -75,7 +81,7 @@ function listZip(file) {
   return execFileSync('unzip', ['-Z1', file]).toString().split('\n').filter(Boolean);
 }
 
-for (const target of ['chrome', 'firefox']) {
+for (const target of ['chrome', 'firefox', 'opera']) {
   test(`${target}: the zip holds the built extension and nothing else`, () => {
     execFileSync(path.join(root, 'build.sh'), ['package'], { stdio: 'pipe' });
     const zip = path.join(root, 'dist', `haul-${target}-${version}.zip`);
@@ -89,7 +95,7 @@ for (const target of ['chrome', 'firefox']) {
 
     for (const e of entries) {
       assert.doesNotMatch(e, /(^|\/)(test|e2e|dist|node_modules)\//, e);
-      assert.doesNotMatch(e, /\.(md|sh|map|log)$|package\.json|\.DS_Store|manifest\.(chrome|firefox)\.json/, e);
+      assert.doesNotMatch(e, /\.(md|sh|map|log)$|package\.json|\.DS_Store|manifest\.(chrome|firefox|opera)\.json/, e);
     }
   });
 

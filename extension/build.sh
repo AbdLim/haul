@@ -1,9 +1,9 @@
 #!/bin/sh
 # Builds the extension for each browser.
 #
-#   ./build.sh                 build dist/chrome and dist/firefox
-#   ./build.sh chrome          build one (or several: ./build.sh chrome firefox)
-#   ./build.sh package         build both, then zip each for its store
+#   ./build.sh                 build dist/chrome, dist/firefox and dist/opera
+#   ./build.sh chrome          build one (or several: ./build.sh chrome opera)
+#   ./build.sh package         build all, then zip each browser's package
 #
 # A target is the shared source plus that browser's manifest, copied as
 # manifest.json. Nothing else (tests, notes, scripts) goes in. A package is
@@ -42,12 +42,14 @@ package() {
 if [ "${1:-}" = "package" ]; then
   build chrome
   build firefox
+  build opera
   package chrome
   package firefox
+  package opera
   exit 0
 fi
 
-targets="${*:-chrome firefox}"
+targets="${*:-chrome firefox opera}"
 for target in $targets; do
   build "$target"
 done
