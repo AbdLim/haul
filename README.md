@@ -7,7 +7,7 @@
 
 <p align="center">
   <strong>A fast, open-source download manager for macOS and Windows.</strong><br>
-  Segmented downloads, pause and resume, and a Chrome and Firefox extension that hands your browser's big downloads to Haul.
+  Segmented downloads, pause and resume, and browser extensions that hand big downloads to Haul.
 </p>
 
 <p align="center">
@@ -29,7 +29,7 @@
 - **Faster, sturdier downloads:** a file is split into up to 8 parts that download at once, and idle connections take over the slowest part so the end doesn't drag.
 - **Pause, resume, retry:** carry on from the exact byte, even after a restart or a dropped connection.
 - **A queue you control:** limit how many run at once, set a speed limit, and use a proxy or site logins.
-- **Takes over browser downloads:** the Chrome and Firefox extension sends big files to Haul and keeps your logins working.
+- **Takes over browser downloads:** extensions for Chrome, Firefox and Opera send big files to Haul and keep your logins working.
 - **Lives in the menu bar, or the notification area on Windows:** close the window and downloads carry on; banners and sounds tell you when they finish.
 - **Native and small:** a Flutter app with light and dark themes, no ads and no accounts. Apart from your downloads, the only thing it contacts is GitHub, once a day, to see whether a newer version exists (you can switch that off).
 
@@ -63,9 +63,9 @@ leaves Haul in the notification area, next to the clock.
 
 ## Take over downloads from your browser
 
-Haul has an extension for Chrome and Firefox. With it, clicking a download link
-for a zip, disk image, video and so on sends the file to Haul instead of the
-browser.
+Haul has extensions for Chrome, Firefox and Opera. With one installed, clicking
+a download link for a zip, disk image, video and so on sends the file to Haul
+instead of the browser.
 
 ### 1. Install the extension
 
@@ -73,6 +73,9 @@ browser.
   will keep. Open `chrome://extensions`, switch on **Developer mode**, press
   **Load unpacked**, and choose that folder. (Once Haul is in the Chrome Web
   Store, install it from there instead.)
+- **Opera (including Opera GX):** unzip `haul-opera-<version>.zip` to a folder
+  you will keep. Open `opera://extensions`, switch on **Developer mode**, press
+  **Load unpacked**, and choose that folder.
 - **Firefox:** open `about:debugging`, choose **This Firefox**, then **Load
   Temporary Add-on**, and pick `manifest.json` inside the unzipped
   `haul-firefox-<version>.zip`. A temporary add-on goes away when Firefox quits;
@@ -188,14 +191,15 @@ under Settings, Site logins.
 
 ```
 scripts/build_release.sh            # analyze, test everything, build the Mac app
-extension/build.sh package          # the two extension zips, in extension/dist
+extension/build.sh package          # the three extension zips, in extension/dist
 HAUL_SIGN_IDENTITY="Developer ID Application: Your Name (TEAMID)" \
 HAUL_NOTARY_PROFILE=haul-notary \
   scripts/sign_notarize.sh          # sign, notarize and make the DMG in dist/
 ```
 
-On Windows, with Visual Studio's **Desktop development with C++** workload
-installed, including the **C++ ATL for latest v143 build tools** component:
+On Windows, with Flutter 3.50 or newer and Visual Studio's **Desktop development
+with C++** workload installed, including the **C++ ATL for latest v143 build
+tools** component:
 
 ```
 cd app
@@ -210,7 +214,7 @@ The repository holds:
 ```
 app/                    The Flutter app (macOS and Windows), built on Cubits
 packages/download_engine/   The download engine: pure Dart, no Flutter
-extension/              The Chrome and Firefox extension (plain JavaScript)
+extension/              The Chrome, Firefox and Opera extensions (plain JavaScript)
 scripts/                Release, signing and packaging scripts
 ```
 

@@ -36,6 +36,25 @@ test('parseHosts cuts links down to the host', () => {
   );
 });
 
+test('browserName distinguishes Firefox and Opera from Chromium browsers', () => {
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  try {
+    const setUserAgent = (userAgent) => Object.defineProperty(globalThis, 'navigator', {
+      configurable: true,
+      value: { userAgent },
+    });
+    setUserAgent('Mozilla/5.0 OPR/120.0.0.0');
+    assert.equal(C.browserName(), 'opera');
+    setUserAgent('Mozilla/5.0 Chrome/120.0.0.0');
+    assert.equal(C.browserName(), 'chrome');
+    setUserAgent('Mozilla/5.0 Firefox/120.0');
+    assert.equal(C.browserName(), 'firefox');
+  } finally {
+    if (original) Object.defineProperty(globalThis, 'navigator', original);
+    else delete globalThis.navigator;
+  }
+});
+
 test('testConnection: connected', async () => {
   const b = await startMockBridge();
   const r = await C.testConnection(b.port, 'secret');

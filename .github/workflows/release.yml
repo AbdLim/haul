@@ -36,7 +36,7 @@ jobs:
 
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: "3.47.5"
+          flutter-version: "3.50.0"
           channel: stable
           cache: true
 
@@ -160,7 +160,7 @@ jobs:
               echo "**This build is not signed or notarized.** Open the DMG and drag **Haul** to **Applications**, then try to open it once. macOS will refuse; open **System Settings, Privacy & Security**, scroll down to the message about Haul, press **Open Anyway** and confirm (on macOS 14 and earlier, right-click Haul and choose **Open** instead). If macOS says the app is damaged, run \`xattr -dr com.apple.quarantine /Applications/Haul.app\` once in Terminal."
             fi
             echo
-            echo "For the browser extension, unzip \`haul-chrome-$version.zip\` or \`haul-firefox-$version.zip\` and follow the README's *Take over downloads from your browser* section."
+            echo "For the browser extension, unzip \`haul-chrome-$version.zip\`, \`haul-firefox-$version.zip\` or \`haul-opera-$version.zip\` and follow the README's *Take over downloads from your browser* section."
             echo
             echo "Check a download with \`shasum -a 256 -c SHA256SUMS.txt\`."
           } > release-notes.md

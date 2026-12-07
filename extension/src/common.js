@@ -236,7 +236,10 @@
 
   // Which browser this is, as Haul names it.
   function browserName() {
-    return typeof navigator !== 'undefined' && /Firefox\//.test(navigator.userAgent) ? 'firefox' : 'chrome';
+    if (typeof navigator === 'undefined') return 'chrome';
+    if (/Firefox\//.test(navigator.userAgent)) return 'firefox';
+    if (/OPR\//.test(navigator.userAgent)) return 'opera';
+    return 'chrome';
   }
 
   const exported = {
