@@ -1,5 +1,5 @@
 /// The version shown in the About pane. Keep in step with `pubspec.yaml`.
-const appVersion = '1.0.2';
+const appVersion = '1.0.3';
 
 /// The GitHub repository whose releases Haul checks for a newer version.
 const updateRepo = 'abdlim/haul';

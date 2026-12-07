@@ -1,7 +1,7 @@
 name: haul
 description: "Haul: a fast, segmented download manager."
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
-version: 1.0.2+3
+version: 1.0.3+4
 
 environment:
   sdk: ^3.14.0
