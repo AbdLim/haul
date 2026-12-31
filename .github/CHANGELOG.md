@@ -18,6 +18,8 @@ All notable changes are listed here. The format follows
   another one is using every connection.
 - A download that cannot resume and keeps dropping now fails after the usual
   number of tries instead of starting over forever.
+- Pausing or cancelling a download that cannot resume, or one whose server has
+  gone quiet, takes effect at once.
 
 ## [1.0.1] - 2026-11-16
 

@@ -16,6 +16,7 @@ import 'request_headers.dart';
 import 'segment_planner.dart';
 import 'segment_worker.dart';
 import 'speed_meter.dart';
+import 'stoppable.dart';
 
 /// Waits before retry number 1, 2, 3, ... The last value repeats.
 const defaultRetryDelays = [
@@ -171,6 +172,7 @@ class DownloadTask {
         if (e.code == DownloadErrorCode.rangeIgnored &&
             _snapshot.supportsRanges) {
           await _restartAsSingle();
+          if (_pauseRequested) return;
           continue;
         }
         if (e.code == DownloadErrorCode.fileChanged && restarts++ < 2) {
@@ -551,13 +553,15 @@ class DownloadTask {
     final request = _snapshot.request;
     final state = _states.first;
     state.status = SegmentStatus.active;
-    final http = await _client.getUrl(request.url);
-    _singleRequest = http;
-    http.followRedirects = true;
-    http.maxRedirects = 10;
-    applyRequestHeaders(http, request, network: network?.config);
+    final stop = _stopSignal.future;
 
     try {
+      final http = await openUnlessStopped(_client, request.url, stop);
+      if (http == null) return;
+      _singleRequest = http;
+      http.followRedirects = true;
+      http.maxRedirects = 10;
+      applyRequestHeaders(http, request, network: network?.config);
       final response = await http.close().timeout(
         stallTimeout,
         onTimeout: () {
@@ -579,9 +583,13 @@ class DownloadTask {
         );
       }
       var offset = 0;
-      await for (final chunk in response.timeout(stallTimeout)) {
+      await for (final chunk in untilStopped(
+        response.timeout(stallTimeout),
+        stop,
+      )) {
         final bytes = chunk is Uint8List ? chunk : Uint8List.fromList(chunk);
         await limiter?.acquire(bytes.length);
+        if (_pauseRequested) return;
         await _writer!.write(offset, bytes);
         offset += bytes.length;
         state.downloaded = offset;

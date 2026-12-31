@@ -9,6 +9,7 @@ import 'models/download_request.dart';
 import 'models/segment.dart';
 import 'network_settings.dart';
 import 'request_headers.dart';
+import 'stoppable.dart';
 
 /// The live, mutable state of one segment. The task owns these and turns
 /// them into immutable [Segment]s for snapshots. [end] can be lowered
@@ -93,12 +94,14 @@ class SegmentWorker {
 
   HttpClientRequest? _http;
   bool _cancelled = false;
+  final _cancelSignal = Completer<void>();
 
   bool get isCancelled => _cancelled;
 
   /// Stops the transfer. [run] then returns without error.
   void cancel() {
     _cancelled = true;
+    if (!_cancelSignal.isCompleted) _cancelSignal.complete();
     _http?.abort();
   }
 
@@ -115,7 +118,8 @@ class SegmentWorker {
     final ifRange = _ifRange;
 
     try {
-      final http = await client.getUrl(url);
+      final http = await openUnlessStopped(client, url, _cancelSignal.future);
+      if (http == null) return;
       _http = http;
       http.followRedirects = true;
       http.maxRedirects = 10;
@@ -151,7 +155,7 @@ class SegmentWorker {
         },
       );
 
-      await for (final chunk in stream) {
+      await for (final chunk in untilStopped(stream, _cancelSignal.future)) {
         if (_cancelled) return;
         // The end can move after a split, so look every time.
         final room = segment.end - segment.nextByte + 1;
