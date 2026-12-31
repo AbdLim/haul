@@ -13,6 +13,10 @@ All notable changes are listed here. The format follows
   Closing the window leaves Haul in the notification area, and the menu bar
   commands are available under Control.
 
+### Fixed
+- A second download from the same site no longer sits on "connecting" while
+  another one is using every connection.
+
 ## [1.0.1] - 2026-11-16
 
 ## [1.0.0] - 2026-11-16

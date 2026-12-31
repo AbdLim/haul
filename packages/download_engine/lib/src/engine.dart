@@ -37,12 +37,14 @@ class DownloadEngine implements EngineApi {
        _ownsClient = client == null,
        _maxConcurrent = maxConcurrentDownloads;
 
+  /// Has no `maxConnectionsPerHost`: past that limit a request waits without
+  /// a timeout, so one busy download would keep every other download from the
+  /// same site connecting. The queue and each download's own limit bound it.
   static HttpClient _defaultClient() => HttpClient()
     ..autoUncompress = false
     // A host that does not even accept the connection fails in 15 s instead
     // of the system's much longer wait.
-    ..connectionTimeout = const Duration(seconds: 15)
-    ..maxConnectionsPerHost = 16;
+    ..connectionTimeout = const Duration(seconds: 15);
 
   final HttpClient _client;
   final bool _ownsClient;
