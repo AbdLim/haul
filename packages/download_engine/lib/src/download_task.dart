@@ -520,6 +520,9 @@ class DownloadTask {
   // -- single-connection transfer -----------------------------------------
 
   Future<void> _downloadSingle() async {
+    // Unlike a segment's, this count never resets: every retry starts from
+    // zero, so new bytes are not progress, and a server that always drops
+    // part way would be asked for the same bytes forever.
     var failures = 0;
     final state = _states.first;
     while (true) {
@@ -528,8 +531,6 @@ class DownloadTask {
         return;
       } on DownloadError catch (e) {
         if (!e.retryable || _pauseRequested) rethrow;
-        // Without ranges every retry starts from zero.
-        if (state.downloaded > 0) failures = 0;
         if (++failures >= maxFailures) {
           throw DownloadError(
             e.code,

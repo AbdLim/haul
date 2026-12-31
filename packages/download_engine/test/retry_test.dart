@@ -166,6 +166,15 @@ void main() {
     expect(File('${dir.path}/file.bin').readAsBytesSync(), server.allBytes);
   });
 
+  test('a single-connection download that always drops gives up', () async {
+    server = await RangeServer.start(size: 400 * 1024, noRanges: true);
+    server.dropAfterBytes = 100 * 1024;
+    final result = await taskFor().run().timeout(const Duration(seconds: 10));
+    expect(result.status, DownloadStatus.failed);
+    expect(result.error!.code, DownloadErrorCode.network);
+    expect(sleeps.map((d) => d.inSeconds), [1, 2, 4, 8, 16, 30, 30]);
+  });
+
   test('pausing cuts a backoff wait short', () async {
     server = await RangeServer.start(size: 600 * 1024);
     server.failAfterProbe = 503;

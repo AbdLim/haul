@@ -16,6 +16,8 @@ All notable changes are listed here. The format follows
 ### Fixed
 - A second download from the same site no longer sits on "connecting" while
   another one is using every connection.
+- A download that cannot resume and keeps dropping now fails after the usual
+  number of tries instead of starting over forever.
 
 ## [1.0.1] - 2026-11-16
 
