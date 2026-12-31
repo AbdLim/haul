@@ -120,7 +120,7 @@ class DownloadTask {
       await _finish();
       _setStatus(DownloadStatus.completed);
     } on DownloadError catch (e) {
-      await _writer?.close();
+      await _closeAfterFailure();
       // A link that worked and then stopped (403, 410) has most likely
       // expired. The data so far is good, so wait for a fresh link.
       final expired =
@@ -134,13 +134,17 @@ class DownloadTask {
         segments: _currentSegments(),
       );
       _emitSnapshot();
-    } on FileSystemException catch (e) {
-      await _writer?.close();
+    } on Object catch (e) {
+      // Anything at all: an error that got out of here would leave the
+      // download looking busy, with nothing left running to stop.
+      await _closeAfterFailure();
       _snapshot = _snapshot.copyWith(
         status: DownloadStatus.failed,
         error: DownloadError(
           DownloadErrorCode.unknown,
-          'File error: ${e.osError?.message ?? e.message}',
+          e is FileSystemException
+              ? 'File error: ${e.osError?.message ?? e.message}'
+              : 'Unexpected error: $e',
         ),
         segments: _currentSegments(),
       );
@@ -152,6 +156,16 @@ class DownloadTask {
       if (!_finished.isCompleted) _finished.complete();
     }
     return _snapshot;
+  }
+
+  /// Closing flushes, which fails again when the disk is what went wrong.
+  /// The first error is the one worth reporting.
+  Future<void> _closeAfterFailure() async {
+    try {
+      await _writer?.close();
+    } on FileSystemException {
+      // Already failing.
+    }
   }
 
   /// Moves the bytes. Handles the two ways a server can surprise us
@@ -603,6 +617,8 @@ class DownloadTask {
         e.message,
         retryable: true,
       );
+    } on TlsException catch (e) {
+      throw DownloadError(DownloadErrorCode.network, 'TLS error: ${e.message}');
     } on TimeoutException {
       throw const DownloadError(
         DownloadErrorCode.network,

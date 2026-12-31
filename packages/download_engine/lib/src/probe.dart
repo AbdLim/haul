@@ -117,6 +117,21 @@ Future<_Response> _send(
     throw DownloadError(DownloadErrorCode.network, 'TLS error: ${e.message}');
   } on HttpException catch (e) {
     throw DownloadError(DownloadErrorCode.network, e.message, retryable: true);
+  } on FormatException catch (e) {
+    // dart:io refuses to send some header values, such as a cookie with a
+    // line break in it.
+    http?.done.ignore();
+    http?.abort();
+    throw DownloadError(
+      DownloadErrorCode.unknown,
+      'The request could not be sent: ${e.message}',
+    );
+  } on ArgumentError {
+    // A redirect to something that is not a web address, such as `magnet:`.
+    throw const DownloadError(
+      DownloadErrorCode.unknown,
+      'The link leads to an address that cannot be downloaded',
+    );
   } on TimeoutException {
     http?.abort();
     throw const DownloadError(

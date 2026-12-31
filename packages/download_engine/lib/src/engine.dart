@@ -302,8 +302,12 @@ class DownloadEngine implements EngineApi {
   void _discard(_Entry entry) {
     final part = entry.snapshot.partPath;
     if (part != null) {
-      final f = File(part);
-      if (f.existsSync()) f.deleteSync();
+      try {
+        final f = File(part);
+        if (f.existsSync()) f.deleteSync();
+      } on FileSystemException {
+        // A file that cannot be deleted must not keep the download listed.
+      }
     }
     _entries.remove(entry.snapshot.id);
     _events.add(RemovedEvent(entry.snapshot.id));

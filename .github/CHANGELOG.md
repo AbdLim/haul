@@ -20,6 +20,8 @@ All notable changes are listed here. The format follows
   number of tries instead of starting over forever.
 - Pausing or cancelling a download that cannot resume, or one whose server has
   gone quiet, takes effect at once.
+- An unexpected error fails that one download, with Retry and Cancel, instead of
+  freezing the whole list until Haul restarts.
 
 ## [1.0.1] - 2026-11-16
 
