@@ -295,7 +295,7 @@ void main() {
       await deps.dispose();
     });
 
-    haulTest('opens the Add URL dialog when nothing is being typed into', (
+    haulTest('opens the Add download dialog when nothing is being typed into', (
       tester,
     ) async {
       await pumpHaul(tester, const Text('window'));

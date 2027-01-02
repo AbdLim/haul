@@ -20,7 +20,7 @@ void main() {
     ))!;
     final env = await boot(tester, bridgePort: blocker.port);
     await tester.runAsync(() => env.deps.bridge!.start());
-    cubit<ShellCubit>(tester).showSettings(pane: SettingsPane.general);
+    cubit<ShellCubit>(tester).showSettings(pane: SettingsPane.browser);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.textContaining('is in use by another app'), findsOneWidget);
@@ -30,7 +30,7 @@ void main() {
 
   haulTest('only an allowed port is saved from the Port box', (tester) async {
     final env = await boot(tester);
-    cubit<ShellCubit>(tester).showSettings(pane: SettingsPane.general);
+    cubit<ShellCubit>(tester).showSettings(pane: SettingsPane.browser);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     final box = find.descendant(

@@ -89,7 +89,7 @@ class _GalleryPanelState extends State<GalleryPanel> {
                   runSpacing: HaulSpace.s,
                   children: [
                     HaulButton(
-                      label: 'Add URL',
+                      label: 'Add download',
                       icon: HaulIcons.plus,
                       kind: HaulButtonKind.primary,
                       onPressed: () {},
@@ -261,7 +261,7 @@ class _GalleryPanelState extends State<GalleryPanel> {
                         HaulMenuItem(
                           label: 'Copy URL',
                           icon: HaulIcons.copy,
-                          shortcut: '${PlatformNames.commandSymbol}C',
+                          shortcut: PlatformNames.shortcut('C'),
                           onSelected: () {},
                         ),
                         const HaulMenuDivider(),

@@ -36,10 +36,10 @@ Future<void> settleDb(WidgetTester tester) async {
 }
 
 void main() {
-  group('File types', () {
+  group('Browser', () {
     haulTest('adding an extension stores it, cleaned', (tester) async {
       final env = await boot(tester);
-      await open(tester, SettingsPane.fileTypes);
+      await open(tester, SettingsPane.browser);
       await typeAndAdd(tester, 'Add an extension', '  .ISO ');
       await settleDb(tester);
       expect(env.deps.settings.get(Keys.interceptExtensions), contains('iso'));
@@ -52,7 +52,7 @@ void main() {
       await tester.runAsync(
         () => env.deps.settings.set(Keys.interceptExtensions, ['zip', 'iso']),
       );
-      await open(tester, SettingsPane.fileTypes);
+      await open(tester, SettingsPane.browser);
       await tester.tap(find.byType(HaulChip).first);
       await settleDb(tester);
       expect(env.deps.settings.get(Keys.interceptExtensions), ['iso']);
@@ -61,7 +61,7 @@ void main() {
 
     haulTest('the minimum size is saved', (tester) async {
       final env = await boot(tester);
-      await open(tester, SettingsPane.fileTypes);
+      await open(tester, SettingsPane.browser);
       await tester.tap(find.byType(HaulDropdown<int>));
       await tester.pump(const Duration(milliseconds: 300));
       await tester.tap(find.text('10 MB'));
@@ -77,7 +77,7 @@ void main() {
           const SiteRule(host: 'example.com', maxConnections: 2),
         ),
       );
-      await open(tester, SettingsPane.fileTypes);
+      await open(tester, SettingsPane.browser);
       await typeAndAdd(tester, 'Add a site', 'https://Example.com/files');
       await settleDb(tester);
       final rules = (await tester.runAsync(env.deps.siteRules.all))!;
@@ -116,11 +116,10 @@ void main() {
         matching: find.byType(Column),
       );
       expect(videoSection, findsWidgets);
-      // The Video block is the fourth category; its Choose button is the
-      // fourth after the default-folder one.
+      // Video is the fourth category, so its Choose button is the fourth.
       final choose = find.text('Choose…');
-      await tester.ensureVisible(choose.at(4));
-      await tester.tap(choose.at(4));
+      await tester.ensureVisible(choose.at(3));
+      await tester.tap(choose.at(3));
       await settleDb(tester);
       final video = (await tester.runAsync(env.deps.categories.all))!
           .firstWhere((c) => c.name == 'Video');

@@ -1,34 +1,110 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../app/cubits/browser_status_cubit.dart';
 import '../../app/dependencies.dart';
+import '../../app/theme/haul_theme.dart';
 import '../../data/categories_repository.dart';
 import '../../data/setting_keys.dart';
 import '../../data/site_rules_repository.dart';
+import '../../services/bridge/bridge_controller.dart';
 import 'chip_list_editor.dart';
+import 'copy_token_button.dart';
 import 'setting_builder.dart';
 import 'settings_widgets.dart';
+import 'synced_text_field.dart';
 
 const _kib = 1024;
 const _mib = 1024 * _kib;
 
-class FileTypesPane extends StatelessWidget {
-  const FileTypesPane({super.key});
+class BrowserPane extends StatelessWidget {
+  const BrowserPane({super.key});
 
   @override
   Widget build(BuildContext context) {
     final deps = context.read<AppDependencies>();
     final settings = deps.settings;
+    final bridge = deps.bridge;
+    final theme = HaulTheme.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        SettingsSection(
+          title: 'Connection to the browser',
+          children: [
+            SettingsToggleRow(
+              settingKey: Keys.browserIntegrationEnabled,
+              label: 'Take over downloads from browsers',
+              help: 'Needs the Haul extension in your browser.',
+            ),
+            SettingsToggleRow(
+              settingKey: Keys.autoStartBrowserDownloads,
+              label: 'Start browser downloads at once',
+              help: 'When off, Haul shows the Add download dialog first.',
+            ),
+            SettingsRow(
+              label: 'Status',
+              control: BlocBuilder<BrowserStatusCubit, BrowserStatus>(
+                builder: (context, s) => Text(
+                  s == BrowserStatus.connected ? 'Connected' : 'Not paired',
+                  style: theme.text.secondary,
+                ),
+              ),
+            ),
+            SettingsRow(
+              label: 'Port',
+              help:
+                  'The extension talks to Haul on this port. It is not open '
+                  'to other computers.',
+              control: SettingBuilder<int>(
+                settingKey: Keys.bridgePort,
+                builder: (context, port) => SizedBox(
+                  width: 100,
+                  child: SyncedTextField(
+                    label: 'Bridge port',
+                    digitsOnly: true,
+                    value: '$port',
+                    // Only a port that is allowed is saved, so typing never
+                    // restarts the bridge on a port that cannot work.
+                    onChanged: (v) {
+                      final n = int.tryParse(v);
+                      if (n != null && n >= 1024 && n <= 65535) {
+                        settings.set(Keys.bridgePort, n);
+                      }
+                    },
+                  ),
+                ),
+              ),
+            ),
+            if (bridge != null)
+              BlocBuilder<BridgeController, BridgeState>(
+                bloc: bridge,
+                builder: (context, s) => s.error == null
+                    ? const SizedBox.shrink()
+                    : Padding(
+                        padding: const EdgeInsets.only(top: HaulSpace.half),
+                        child: Text(
+                          s.error!,
+                          style: theme.text.caption.copyWith(
+                            color: theme.colors.danger,
+                          ),
+                        ),
+                      ),
+              ),
+            SettingsRow(
+              label: 'Pairing token',
+              help: 'Paste it into the extension once to pair it.',
+              control: const CopyTokenButton(),
+            ),
+          ],
+        ),
         SettingsSection(
           title: 'Files Haul takes over',
           children: [
             SettingBuilder<List<String>>(
               settingKey: Keys.interceptExtensions,
               builder: (context, list) => Padding(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(HaulSpace.m),
                 child: ChipListEditor(
                   values: list,
                   hint: 'Add an extension, such as iso',
@@ -75,7 +151,7 @@ class FileTypesPane extends StatelessWidget {
                     if (r.neverIntercept) r.host,
                 ];
                 return Padding(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(HaulSpace.m),
                   child: ChipListEditor(
                     values: hosts,
                     hint: 'Add a site, such as example.com',

@@ -26,12 +26,12 @@ List<TrayEntry> buildTrayEntries({
 }) {
   final summary = activeCount == 0
       ? 'No active downloads'
-      : '$activeCount downloading · ${formatSpeed(speed)}';
+      : '$activeCount downloading, ${formatSpeed(speed)}';
   return [
     TrayEntry(TrayIds.summary, summary, enabled: false),
     const TrayEntry.separator(),
     const TrayEntry(TrayIds.show, 'Show Haul'),
-    const TrayEntry(TrayIds.add, 'Add URL…'),
+    const TrayEntry(TrayIds.add, 'Add download…'),
     const TrayEntry.separator(),
     TrayEntry(TrayIds.pauseAll, 'Pause all', enabled: activeCount > 0),
     const TrayEntry(TrayIds.resumeAll, 'Resume all'),

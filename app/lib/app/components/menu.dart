@@ -337,7 +337,9 @@ class _Row extends StatelessWidget {
             height: 28,
             padding: const EdgeInsets.symmetric(horizontal: 8),
             decoration: BoxDecoration(
-              color: highlighted ? theme.hoverFill : const Color(0x00000000),
+              color: highlighted
+                  ? theme.hoverFill
+                  : theme.hoverFill.withAlpha(0),
               borderRadius: BorderRadius.circular(HaulRadii.control - 2),
             ),
             child: Row(

@@ -4,8 +4,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:haul/app/components/components.dart';
-import 'package:haul/app/platform_names.dart';
 import 'package:haul/app/cubits/shell_cubit.dart';
+import 'package:haul/app/platform_names.dart';
 
 import '../support/app_harness.dart';
 import '../support/test_deps.dart';

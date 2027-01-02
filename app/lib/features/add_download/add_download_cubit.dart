@@ -125,7 +125,7 @@ class AddDownloadState extends Equatable {
   ];
 }
 
-/// The logic of the Add URL dialog, kept apart from how it looks.
+/// The logic of the Add download dialog, kept apart from how it looks.
 class AddDownloadCubit extends Cubit<AddDownloadState> {
   AddDownloadCubit({
     required DownloadsRepository downloads,

@@ -22,7 +22,7 @@ class AppearancePane extends StatelessWidget {
           children: [
             SettingsRow(
               label: 'Theme',
-              help: 'System follows your Mac.',
+              help: 'System follows your ${PlatformNames.computer}.',
               control: SettingBuilder<AppThemeMode>(
                 settingKey: Keys.themeMode,
                 builder: (context, mode) => SizedBox(

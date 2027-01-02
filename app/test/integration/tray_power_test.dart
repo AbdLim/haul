@@ -50,7 +50,7 @@ void main() {
     test('it shows how many are running and how fast', () async {
       throughput.set(active: 2, speed: 3 * 1024 * 1024);
       await flush();
-      expect(label(TrayIds.summary), '2 downloading · 3.00 MB/s');
+      expect(label(TrayIds.summary), '2 downloading, 3.00 MB/s');
     });
 
     test('an unchanged menu is not rewritten', () async {

@@ -47,7 +47,7 @@ class SidebarItem extends StatelessWidget {
             decoration: BoxDecoration(
               color: s.hovered && !selected
                   ? theme.hoverFill
-                  : const Color(0x00000000),
+                  : theme.hoverFill.withAlpha(0),
               borderRadius: BorderRadius.circular(HaulRadii.control),
             ),
             child: Row(

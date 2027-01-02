@@ -36,7 +36,7 @@ class UpdatesSection extends StatelessWidget {
               UpdateStatus.idle => null,
             };
             return SettingsRow(
-              label: 'Check now',
+              label: 'Look for a newer version',
               help: text,
               control: Row(
                 mainAxisSize: MainAxisSize.min,

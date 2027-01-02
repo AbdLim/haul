@@ -13,7 +13,7 @@ import 'throughput_graph.dart';
 
 /// The band across the top of the list: the total speed as a big number with
 /// the active count and time left under it, a 60-second graph behind them,
-/// and on the right the Add URL button, Pause all, Resume all and search.
+/// and on the right the Add download button, Pause all, Resume all and search.
 class HeaderBand extends StatelessWidget {
   const HeaderBand({super.key});
 
@@ -133,7 +133,7 @@ class _ControlsState extends State<_Controls> {
         mainAxisSize: MainAxisSize.min,
         children: [
           HaulButton(
-            label: 'Add URL',
+            label: 'Add download',
             icon: HaulIcons.plus,
             kind: HaulButtonKind.primary,
             onPressed: shell.openAddDialog,

@@ -74,7 +74,7 @@ void main() {
     expect(settings.trigger, LogicalKeyboardKey.comma);
     expect(settings.meta, isTrue);
 
-    final newDownload = key('File', 'New Download…')!;
+    final newDownload = key('File', 'Add Download…')!;
     expect(newDownload.trigger, LogicalKeyboardKey.keyN);
     expect(newDownload.meta, isTrue);
 
@@ -127,7 +127,7 @@ void main() {
     item(menus, 'Haul', 'Settings…').onSelected!();
     expect(shell.state.section, MainSection.settings);
 
-    item(menus, 'File', 'New Download…').onSelected!();
+    item(menus, 'File', 'Add Download…').onSelected!();
     expect(shell.state.addDialogOpen, isTrue);
     expect(shell.state.section, MainSection.downloads);
 
@@ -154,7 +154,7 @@ void main() {
     expect(engine.commands.whereType<PauseCommand>(), hasLength(1));
   });
 
-  test('Paste opens the Add URL dialog when no text field is focused', () {
+  test('Paste opens the Add download dialog when no text field is focused', () {
     item(menus, 'Edit', 'Paste').onSelected!();
     expect(shell.state.addDialogOpen, isTrue);
   });

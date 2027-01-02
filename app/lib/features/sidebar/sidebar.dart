@@ -215,7 +215,7 @@ class _SettingsButton extends StatelessWidget {
       child: SidebarItem(
         icon: HaulIcons.gear,
         label: 'Settings',
-        shortcut: '${PlatformNames.commandSymbol},',
+        shortcut: PlatformNames.shortcut(','),
         selected: selected,
         onPressed: onPressed,
       ),

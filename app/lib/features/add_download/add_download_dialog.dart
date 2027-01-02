@@ -8,7 +8,7 @@ import '../../app/theme/haul_theme.dart';
 import '../../data/categories_repository.dart';
 import 'add_download_cubit.dart';
 
-/// The Add URL dialog: the link, a probe of what it points at, the file name,
+/// The Add download dialog: the link, a probe of what it points at, the file name,
 /// the category and folder, and how many connections to use.
 class AddDownloadDialog extends StatefulWidget {
   const AddDownloadDialog({
@@ -74,7 +74,7 @@ class _AddDownloadDialogState extends State<AddDownloadDialog> {
       builder: (context, s) {
         final duplicate = s.duplicate;
         return HaulDialog(
-          title: 'Add a download',
+          title: 'Add download',
           width: 520,
           actions: [
             HaulButton(
@@ -93,7 +93,7 @@ class _AddDownloadDialogState extends State<AddDownloadDialog> {
               ),
             ] else
               HaulButton(
-                label: 'Start',
+                label: 'Download',
                 kind: HaulButtonKind.primary,
                 onPressed: _start,
               ),
@@ -105,7 +105,7 @@ class _AddDownloadDialogState extends State<AddDownloadDialog> {
               if (cubit.handoff != null) ...[
                 Text(
                   'Sent by ${cubit.handoff!.browserName}',
-                  style: theme.text.caption.copyWith(color: c.accent),
+                  style: theme.text.caption,
                 ),
                 const SizedBox(height: HaulSpace.s),
               ],
@@ -204,10 +204,6 @@ class _AddDownloadDialogState extends State<AddDownloadDialog> {
   }
 }
 
-/// A long folder path cut from the left, so the end, which says most, stays.
-String shortenPath(String path, {int max = 52}) =>
-    path.length <= max ? path : '…${path.substring(path.length - (max - 1))}';
-
 class _Below extends StatelessWidget {
   const _Below({required this.text, required this.color, required this.theme});
   final String? text;
@@ -251,9 +247,9 @@ class _Detected extends StatelessWidget {
             : formatBytes(info.size!);
         final resume = info.supportsRanges
             ? ''
-            : ' · cannot be resumed once paused';
+            : '. Pausing it means starting over.';
         return _Below(
-          text: '${info.fileName} · $size$resume',
+          text: '${info.fileName}, $size$resume',
           color: c.textSecondary,
           theme: theme,
         );
@@ -282,7 +278,8 @@ class _DuplicateNotice extends StatelessWidget {
             const SizedBox(width: HaulSpace.s),
             Expanded(
               child: Text(
-                'This link is already in your list.',
+                'This link is already in your list. Resume that download, '
+                'or add this one as a copy.',
                 style: theme.text.body,
               ),
             ),

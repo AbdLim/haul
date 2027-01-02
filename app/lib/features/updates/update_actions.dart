@@ -87,7 +87,7 @@ Future<void> showWhatsNew(BuildContext context, UpdateInfo info) {
                     [
                       'Released ${_date(info.publishedAt)}',
                       if (info.size != null) formatBytes(info.size!),
-                    ].where((p) => !p.endsWith(' ')).join(' · '),
+                    ].where((p) => !p.endsWith(' ')).join(', '),
                     style: theme.text.caption,
                   ),
                   const SizedBox(height: HaulSpace.m),

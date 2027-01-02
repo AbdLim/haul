@@ -93,7 +93,7 @@ class _Card extends StatelessWidget {
               const SizedBox(height: HaulSpace.s),
               Row(
                 children: [
-                  const CopyTokenButton(kind: HaulButtonKind.primary),
+                  const CopyTokenButton(),
                   const SizedBox(width: HaulSpace.s),
                   HaulButton(
                     label: 'Not now',

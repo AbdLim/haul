@@ -51,7 +51,7 @@
 
 To add a download without a browser, press **Command-N** (or paste a link with
 Command-V, or drop a link on the window), check the file name and folder, and
-press Start.
+press Download.
 
 ### Windows
 
@@ -89,7 +89,7 @@ The extension and the app share a secret token, so no other program on your
 computer can send downloads to Haul.
 
 1. In Haul, open **Settings** (Command-comma, or Control-comma on Windows),
-   **General**, and press **Copy token**.
+   **Browser**, and press **Copy token**.
 2. In the browser, open the extension's **Options** (right-click its icon, or
    press Options in its popup). Paste the token into **Pairing token**.
 3. Press **Test connection**. It should say *Connected to Haul*, with the version Haul's
@@ -101,9 +101,9 @@ change it in the extension's Options too.
 ### 3. Download something
 
 Click a link to a `.zip`, `.dmg`, `.mp4` or any other file type on the list.
-Haul comes to the front with the **Add a download** dialog already filled in and
-marked *Sent by Chrome*; press **Start**. (To skip the dialog, switch on
-**Start browser downloads at once** in Settings, General; Haul then shows a
+Haul comes to the front with the **Add download** dialog already filled in and
+marked *Sent by Chrome*; press **Download**. (To skip the dialog, switch on
+**Start browser downloads at once** in Settings, Browser; Haul then shows a
 banner instead.) The browser's own download is cancelled and does not appear in
 its downloads list.
 
@@ -115,7 +115,7 @@ its downloads list.
   reachable.
 
 Which file types, the minimum size, and which sites to leave to the browser are
-set in Haul: **Settings, File types**. The extension follows them within about
+set in Haul: **Settings, Browser**. The extension follows them within about
 a minute.
 
 ## Settings
@@ -125,15 +125,15 @@ effect at once, and each pane has **Reset this pane**.
 
 | Pane | What it does |
 | --- | --- |
-| General | Open at login, start hidden, resume downloads on launch, keep the computer awake while downloading, the browser link (status, port, token), start browser downloads at once |
-| File types | The categories, their extensions and folders; which file types the browser extension takes over; sites it never takes over |
-| Save to | The default folder, a folder per category, and remembering the last folder you chose |
+| General | Open at login, start hidden, resume downloads on launch, keep the computer awake while downloading |
+| Appearance | System, light or dark; compact or comfortable rows; speed beside the tray icon |
+| Notifications | Banners and sounds for finished, failed and all-done |
 | Downloads | How many run at once, what to do with a link already in the list, removing finished downloads |
+| Save to | A folder for each category and for everything else, remembering the last folder you chose, and which file types each category holds |
+| Browser | The link to the extension (status, port, token), starting browser downloads at once, which file types and sizes Haul takes over, and sites it never takes over |
 | Connection | Connections per download, a speed limit, retries, a stall timeout, per-site connection limits |
 | Proxy | None, the system proxy, or an HTTP proxy with a bypass list; **Test proxy** checks it |
 | Site logins | A user name and password for sites that ask (kept in secure storage) |
-| Notifications | Banners and sounds for finished, failed and all-done |
-| Appearance | System, light or dark; compact or comfortable rows; speed beside the tray icon |
 | About | The version, this README, licences, and Reset all settings |
 
 ## Known limits
@@ -160,9 +160,9 @@ Work down this list; stop when it works.
 
 1. **Is Haul running?** Look for its icon in the menu bar (the notification area
    on Windows). Open Haul.
-2. **Is browser integration on?** Haul's Settings, General: **Take over
+2. **Is browser integration on?** Haul's Settings, Browser: **Take over
    downloads from browsers** must be on.
-3. **Is the port the same on both sides?** Haul's Settings, General shows the
+3. **Is the port the same on both sides?** Haul's Settings, Browser shows the
    Port (47821 unless you changed it); the extension's Options must have the
    same number. If Haul says the port is in use by another app, choose another
    port in Haul and the same one in the extension.
@@ -175,7 +175,7 @@ Work down this list; stop when it works.
 
 ### A download was not taken over
 
-- The file type or size may not be on Haul's list (Settings, File types), or the
+- The file type or size may not be on Haul's list (Settings, Browser), or the
   site may be on the never-take-over list.
 - The popup's switch may be off.
 - `blob:` and `data:` downloads (made by a page's own script) always stay with

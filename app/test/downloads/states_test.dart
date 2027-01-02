@@ -5,10 +5,10 @@ import 'package:haul/app/components/components.dart';
 import 'package:haul/app/cubits/browser_status_cubit.dart';
 import 'package:haul/app/cubits/shell_cubit.dart';
 import 'package:haul/app/error_text.dart';
+import 'package:haul/app/platform_names.dart';
 import 'package:haul/data/setting_keys.dart';
 import 'package:haul/features/downloads/empty_state.dart';
 import 'package:haul/features/downloads/first_run_card.dart';
-import 'package:haul/app/platform_names.dart';
 
 import '../support/app_harness.dart';
 import '../support/widget_host.dart';
@@ -26,7 +26,7 @@ void main() {
       expect(find.byType(DownloadsEmptyState), findsOneWidget);
       expect(
         find.text(
-          'Paste a link or press ${PlatformNames.commandSymbol}N to add a '
+          'Paste a link or press ${PlatformNames.shortcut('N')} to add a '
           'download',
         ),
         findsOneWidget,
@@ -34,7 +34,7 @@ void main() {
       await tester.tap(
         find.descendant(
           of: find.byType(DownloadsEmptyState),
-          matching: find.text('Add URL'),
+          matching: find.text('Add download'),
         ),
       );
       await tester.pump();
@@ -70,7 +70,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byType(DownloadsEmptyState),
-          matching: find.text('Add URL'),
+          matching: find.text('Add download'),
         ),
         findsNothing,
       );

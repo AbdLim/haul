@@ -13,6 +13,12 @@ All notable changes are listed here. The format follows
   Closing the window leaves Haul in the notification area, and the menu bar
   commands are available under Control.
 
+### Changed
+- Every unfinished download has a cancel button on its row, next to pause.
+- Finished downloads are plain rows with a small tick, so the running ones
+  stand out. Each running download shows its speed in a column of its own.
+- Settings are grouped, and everything about the browser is in one pane.
+
 ### Fixed
 - Starting the browser no longer sends old downloads to Haul again. It also
   deleted the copies the browser had saved.

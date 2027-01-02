@@ -22,11 +22,6 @@ class DownloadsPane extends StatelessWidget {
         SettingsSection(
           title: 'Starting downloads',
           children: [
-            SettingsToggleRow(
-              settingKey: Keys.autoStartBrowserDownloads,
-              label: 'Start browser downloads at once',
-              help: 'Off shows the New download dialog first.',
-            ),
             SettingsRow(
               label: 'Downloads at the same time',
               help: 'The rest wait in the queue.',
@@ -108,7 +103,7 @@ class DownloadsPane extends StatelessWidget {
           ],
         ),
         SettingsSection(
-          title: 'Identity',
+          title: 'Requests',
           children: [
             SettingBuilder<String?>(
               settingKey: Keys.defaultUserAgent,

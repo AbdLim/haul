@@ -7,14 +7,12 @@ import '../../app/dependencies.dart';
 
 /// Copies the token that pairs a browser with this app.
 class CopyTokenButton extends StatelessWidget {
-  const CopyTokenButton({this.kind = HaulButtonKind.secondary, super.key});
-  final HaulButtonKind kind;
+  const CopyTokenButton({super.key});
 
   @override
   Widget build(BuildContext context) => HaulButton(
     label: 'Copy token',
     icon: HaulIcons.copy,
-    kind: kind,
     onPressed: () async {
       final token = await context
           .read<AppDependencies>()

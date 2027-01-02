@@ -16,7 +16,7 @@ Future<void> resetPane(AppDependencies deps, SettingsPane pane) async {
       for (final c in await deps.categories.all()) {
         if (c.builtIn) await deps.categories.resetBuiltIn(c.id, dir);
       }
-    case SettingsPane.fileTypes:
+    case SettingsPane.browser:
       for (final r in await deps.siteRules.all()) {
         if (r.neverIntercept) {
           await deps.siteRules.save(

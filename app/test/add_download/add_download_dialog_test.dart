@@ -2,11 +2,12 @@ import 'package:download_engine/download_engine.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:haul/features/header/header_band.dart';
 import 'package:haul/app/components/components.dart';
 import 'package:haul/app/cubits/shell_cubit.dart';
+import 'package:haul/app/format.dart';
 import 'package:haul/data/setting_keys.dart';
 import 'package:haul/features/add_download/add_download_dialog.dart';
+import 'package:haul/features/header/header_band.dart';
 import 'package:haul/services/network/url_prober.dart';
 
 import '../support/app_harness.dart';
@@ -15,7 +16,7 @@ import '../support/test_deps.dart';
 /// The header's button; the empty list has one of its own.
 final headerAddUrl = find.descendant(
   of: find.byType(HeaderBand),
-  matching: find.text('Add URL'),
+  matching: find.text('Add download'),
 );
 
 const mib = 1024 * 1024;
@@ -72,12 +73,18 @@ Future<void> tapReal(WidgetTester tester, Finder finder) async {
 Finder dialog() => find.byType(AddDownloadDialog);
 
 void main() {
-  testWidgets('opens from the shell with its fields, Cancel and Start', (
+  testWidgets('opens from the shell with its fields, Cancel and Download', (
     tester,
   ) async {
     final env = await boot(tester);
     await openDialog(tester);
-    expect(find.text('Add a download'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(HaulDialog),
+        matching: find.text('Add download'),
+      ),
+      findsOneWidget,
+    );
     for (final t in [
       'Link',
       'File name',
@@ -88,12 +95,12 @@ void main() {
       expect(find.text(t), findsOneWidget, reason: t);
     }
     expect(find.text('Cancel'), findsOneWidget);
-    expect(find.text('Start'), findsOneWidget);
+    expect(find.text('Download'), findsOneWidget);
     expect(find.text('Choose…'), findsOneWidget);
     await shutDown(tester, env);
   });
 
-  testWidgets('the Add URL button in the header opens it', (tester) async {
+  testWidgets('the Add download button in the header opens it', (tester) async {
     final env = await boot(tester);
     await tester.tap(headerAddUrl);
     await tester.pump();
@@ -127,14 +134,14 @@ void main() {
           .text,
       'https://a.com/dl.zip',
     );
-    expect(find.text('dl.zip · 5.00 MB'), findsOneWidget);
+    expect(find.text('dl.zip, 5.00 MB'), findsOneWidget);
     await shutDown(tester, env);
   });
 
   testWidgets('an empty link is refused inline', (tester) async {
     final env = await boot(tester);
     await openDialog(tester);
-    await tester.tap(find.text('Start'));
+    await tester.tap(find.text('Download'));
     await tester.pump();
     expect(find.text('Enter a link to download'), findsOneWidget);
     expect(dialog(), findsOneWidget, reason: 'stays open');
@@ -149,7 +156,7 @@ void main() {
     await openDialog(tester);
     await type(tester, 'Link', 'ftp://a.com/file.zip');
     expect(find.text('Only http and https links work'), findsOneWidget);
-    await tester.tap(find.text('Start'));
+    await tester.tap(find.text('Download'));
     await tester.pump();
     expect(dialog(), findsOneWidget);
     expect(env.engine.commands.whereType<AddCommand>(), isEmpty);
@@ -178,7 +185,7 @@ void main() {
     await type(tester, 'Link', 'https://a.com/get?id=7');
     expect(find.text('Checking the link…'), findsOneWidget);
     await afterTyping(tester);
-    expect(find.text('ubuntu-24.iso · 6.00 GB'), findsOneWidget);
+    expect(find.text('ubuntu-24.iso, 6.00 GB'), findsOneWidget);
     await shutDown(tester, env);
   });
 
@@ -193,7 +200,7 @@ void main() {
     await type(tester, 'Link', 'https://a.com/f.bin');
     await afterTyping(tester);
     expect(
-      find.textContaining('cannot be resumed once paused'),
+      find.textContaining('Pausing it means starting over'),
       findsOneWidget,
     );
     await shutDown(tester, env);
@@ -278,7 +285,7 @@ void main() {
     await afterTyping(tester);
     env.engine.commands.clear();
 
-    await tapReal(tester, find.text('Start'));
+    await tapReal(tester, find.text('Download'));
 
     final add = env.engine.commands.whereType<AddCommand>().single;
     expect(add.request.url, Uri.parse('https://a.com/m.mp4'));
@@ -319,7 +326,7 @@ void main() {
     await tester.tap(find.text('2').last);
     await tester.pumpAndSettle();
     env.engine.commands.clear();
-    await tapReal(tester, find.text('Start'));
+    await tapReal(tester, find.text('Download'));
     final add = env.engine.commands.whereType<AddCommand>().single;
     expect(add.request.fileName, 'mine.bin');
     expect(add.request.maxConnections, 2);
@@ -386,11 +393,14 @@ void main() {
       await addExisting(tester, env);
       await openDialog(tester);
       await type(tester, 'Link', 'https://a.com/dup.zip');
-      await tapReal(tester, find.text('Start'));
-      expect(find.text('This link is already in your list.'), findsOneWidget);
+      await tapReal(tester, find.text('Download'));
+      expect(
+        find.textContaining('This link is already in your list.'),
+        findsOneWidget,
+      );
       expect(find.text('Add a copy'), findsOneWidget);
       expect(find.text('Resume existing'), findsOneWidget);
-      expect(find.text('Start'), findsNothing);
+      expect(find.text('Download'), findsNothing);
       expect(env.engine.commands.whereType<AddCommand>(), isEmpty);
       await shutDown(tester, env);
     });
@@ -400,7 +410,7 @@ void main() {
       await addExisting(tester, env);
       await openDialog(tester);
       await type(tester, 'Link', 'https://a.com/dup.zip');
-      await tapReal(tester, find.text('Start'));
+      await tapReal(tester, find.text('Download'));
       await tapReal(tester, find.text('Add a copy'));
       expect(env.engine.commands.whereType<AddCommand>(), hasLength(1));
       expect(dialog(), findsNothing);
@@ -412,7 +422,7 @@ void main() {
       await addExisting(tester, env);
       await openDialog(tester);
       await type(tester, 'Link', 'https://a.com/dup.zip');
-      await tapReal(tester, find.text('Start'));
+      await tapReal(tester, find.text('Download'));
       await tapReal(tester, find.text('Resume existing'));
       expect(env.engine.commands.whereType<ResumeCommand>().single.id, 'old');
       expect(env.engine.commands.whereType<AddCommand>(), isEmpty);
@@ -433,9 +443,12 @@ void main() {
       await addExisting(tester, env);
       await openDialog(tester);
       await type(tester, 'Link', 'https://a.com/dup.zip');
-      await tapReal(tester, find.text('Start'));
+      await tapReal(tester, find.text('Download'));
       expect(env.engine.commands.whereType<AddCommand>(), hasLength(1));
-      expect(find.text('This link is already in your list.'), findsNothing);
+      expect(
+        find.textContaining('This link is already in your list.'),
+        findsNothing,
+      );
       await shutDown(tester, env);
     });
 
@@ -452,7 +465,7 @@ void main() {
       await addExisting(tester, env);
       await openDialog(tester);
       await type(tester, 'Link', 'https://a.com/dup.zip');
-      await tapReal(tester, find.text('Start'));
+      await tapReal(tester, find.text('Download'));
       expect(env.engine.commands.whereType<ResumeCommand>(), hasLength(1));
       expect(dialog(), findsNothing);
       await shutDown(tester, env);

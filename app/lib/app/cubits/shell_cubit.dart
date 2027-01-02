@@ -51,7 +51,7 @@ class ShellState extends Equatable {
   final String query;
   final bool addDialogOpen;
 
-  /// A link to put in the Add URL dialog when it opens.
+  /// A link to put in the Add download dialog when it opens.
   final String? addDialogUrl;
 
   /// A download sent by the browser, for the dialog to confirm.

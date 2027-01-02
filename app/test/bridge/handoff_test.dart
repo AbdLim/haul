@@ -63,7 +63,7 @@ void main() {
     final env = await boot(tester);
     final id = await send(tester, env, payload());
     expect(await tester.runAsync(env.deps.downloads.downloads), isEmpty);
-    await tester.tap(find.text('Start'));
+    await tester.tap(find.text('Download'));
     await tester.runAsync(() => realDelay());
     await tester.pump(const Duration(milliseconds: 300));
     final stored = (await tester.runAsync(env.deps.downloads.downloads))!

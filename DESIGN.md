@@ -69,8 +69,8 @@ drawing once. Under Reduce Motion everything is a short fade.
 
 ## Dialogs
 
-- The title, the button that opens it and the button that confirms it use the
-  same words: **Add download**.
+- A dialog is titled with the words of the button that opens it: **Add
+  download**.
 - The confirming button names the action. Cancel comes before it.
 - A destructive action is written in `danger` and is never the filled button.
 
