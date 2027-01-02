@@ -51,6 +51,9 @@ abstract class TrayHost {
 class TrayManagerHost with TrayListener implements TrayHost {
   final _selected = StreamController<String>.broadcast();
 
+  bool _menuOpen = false;
+  ({List<TrayEntry> entries, String? title})? _held;
+
   @override
   Stream<String> get selections => _selected.stream;
 
@@ -71,6 +74,12 @@ class TrayManagerHost with TrayListener implements TrayHost {
 
   @override
   Future<void> update({required List<TrayEntry> entries, String? title}) async {
+    // A new menu gives every entry a new number, so replacing the one on
+    // screen would lose the click that is about to come from it.
+    if (_menuOpen) {
+      _held = (entries: entries, title: title);
+      return;
+    }
     if (Platform.isMacOS) {
       await trayManager.setTitle(title ?? '');
     } else {
@@ -89,6 +98,27 @@ class TrayManagerHost with TrayListener implements TrayHost {
         ],
       ),
     );
+  }
+
+  @override
+  void onTrayIconMouseDown() => unawaited(_openMenu());
+
+  @override
+  void onTrayIconRightMouseDown() => unawaited(_openMenu());
+
+  /// The plugin only reports the click; opening the menu is up to the app.
+  /// The call returns once the menu has closed.
+  Future<void> _openMenu() async {
+    if (_menuOpen) return;
+    _menuOpen = true;
+    try {
+      await trayManager.popUpContextMenu();
+    } finally {
+      _menuOpen = false;
+    }
+    final held = _held;
+    _held = null;
+    if (held != null) await update(entries: held.entries, title: held.title);
   }
 
   @override
