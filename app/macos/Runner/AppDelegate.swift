@@ -3,8 +3,8 @@ import FlutterMacOS
 
 @main
 class AppDelegate: FlutterAppDelegate {
-  /// Closing the window only hides it; downloads keep running and the Dock
-  /// icon and menu bar icon bring it back.
+  /// Closing the window only hides it; downloads keep running and the menu
+  /// bar icon brings it back.
   override func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
     return false
   }
@@ -13,7 +13,7 @@ class AppDelegate: FlutterAppDelegate {
     return true
   }
 
-  /// Clicking the Dock icon while the window is hidden shows it again.
+  /// Opening Haul again while its window is hidden shows the window.
   override func applicationShouldHandleReopen(
     _ sender: NSApplication, hasVisibleWindows flag: Bool
   ) -> Bool {

@@ -25,6 +25,6 @@ class MainFlutterWindow: NSWindow {
   /// The red button and Command-W hide the window instead of closing it, so
   /// downloads carry on and the window can come back with its state intact.
   override func close() {
-    orderOut(nil)
+    HaulWindowBridge.shared.hideWindow()
   }
 }

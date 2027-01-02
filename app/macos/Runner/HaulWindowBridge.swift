@@ -26,7 +26,7 @@ final class HaulWindowBridge {
         self?.showWindow()
         result(nil)
       case "hide":
-        self?.window?.orderOut(nil)
+        self?.hideWindow()
         result(nil)
       case "isVisible":
         result(self?.window?.isVisible ?? false)
@@ -52,9 +52,18 @@ final class HaulWindowBridge {
 
   func showWindow() {
     guard let window = window else { return }
-    NSApp.activate(ignoringOtherApps: true)
+    NSApp.setActivationPolicy(.regular)
     if window.isMiniaturized { window.deminiaturize(nil) }
     window.makeKeyAndOrderFront(nil)
+    // On the next turn: activating in the same one as the policy change can
+    // leave the menu bar showing the previous app's menus.
+    DispatchQueue.main.async { NSApp.activate(ignoringOtherApps: true) }
+  }
+
+  /// Without a window Haul leaves the Dock and lives in the menu bar.
+  func hideWindow() {
+    window?.orderOut(nil)
+    NSApp.setActivationPolicy(.accessory)
   }
 
   /// Returns true when Dart has been asked (and will call `quit`).
