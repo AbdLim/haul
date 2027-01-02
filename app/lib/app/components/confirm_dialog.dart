@@ -1,8 +1,8 @@
 import 'package:flutter/widgets.dart';
 
+import '../theme/haul_theme.dart';
 import 'button.dart';
 import 'dialog.dart';
-import '../theme/haul_theme.dart';
 
 /// Asks a yes-or-no question and returns true only if the answer is yes.
 /// Escape, clicking outside, or the cancel button all mean no.
@@ -12,6 +12,7 @@ Future<bool> confirm(
   required String message,
   required String confirmLabel,
   String cancelLabel = 'Keep',
+  bool destructive = false,
 }) async {
   final answer = await showHaulDialog<bool>(
     context,
@@ -27,7 +28,7 @@ Future<bool> confirm(
           ),
           HaulButton(
             label: confirmLabel,
-            kind: HaulButtonKind.primary,
+            kind: destructive ? HaulButtonKind.danger : HaulButtonKind.primary,
             onPressed: () => Navigator.of(ctx).pop(true),
           ),
         ],
