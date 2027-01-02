@@ -55,10 +55,7 @@ class WindowsSoundPlayer implements SoundPlayer {
 /// as `%SystemRoot%\Media`.
 String systemMediaDirectory() {
   final root = Platform.environment['SystemRoot'];
-  return p.join(
-    root == null || root.isEmpty ? r'C:\Windows' : root,
-    'Media',
-  );
+  return p.join(root == null || root.isEmpty ? r'C:\Windows' : root, 'Media');
 }
 
 /// Plays [file] and returns when it has finished.

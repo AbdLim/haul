@@ -25,10 +25,7 @@ void main() {
     final root = Platform.environment['SystemRoot'];
     expect(
       p.directory,
-      path.join(
-        root == null || root.isEmpty ? r'C:\Windows' : root,
-        'Media',
-      ),
+      path.join(root == null || root.isEmpty ? r'C:\Windows' : root, 'Media'),
     );
   });
 }
