@@ -1,13 +1,10 @@
-import 'dart:io';
-
 import 'dart:async';
+import 'dart:io';
 
 import 'package:download_engine/download_engine.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:haul/app/dependencies.dart';
 import 'package:haul/data/categories_repository.dart';
-import 'package:haul/services/bridge/bridge_controller.dart';
-import 'package:haul/services/bridge/browser_intake.dart';
 import 'package:haul/data/database.dart';
 import 'package:haul/data/downloads_repository.dart';
 import 'package:haul/data/network_sync.dart';
@@ -15,20 +12,22 @@ import 'package:haul/data/settings_engine_sync.dart';
 import 'package:haul/data/settings_repository.dart';
 import 'package:haul/data/site_logins_repository.dart';
 import 'package:haul/data/site_rules_repository.dart';
+import 'package:haul/services/bridge/bridge_controller.dart';
+import 'package:haul/services/bridge/browser_intake.dart';
 import 'package:haul/services/network/proxy_tester.dart';
 import 'package:haul/services/network/system_proxy.dart';
 import 'package:haul/services/network/url_prober.dart';
 import 'package:haul/services/system/app_window.dart';
-import 'package:haul/services/updates/update_checker.dart';
 import 'package:haul/services/system/folder_picker.dart';
 import 'package:haul/services/system/login_item.dart';
 import 'package:haul/services/system/notifier.dart';
-import 'package:haul/services/system/sleep_blocker.dart';
-import 'package:haul/services/system/tray_host.dart';
 import 'package:haul/services/system/platform_services.dart';
 import 'package:haul/services/system/secret_store.dart';
+import 'package:haul/services/system/sleep_blocker.dart';
 import 'package:haul/services/system/sound_player.dart';
+import 'package:haul/services/system/tray_host.dart';
 import 'package:haul/services/system/window_chrome.dart';
+import 'package:haul/services/updates/update_checker.dart';
 
 /// An engine that records commands and lets a test push events in.
 class FakeEngine implements EngineApi {

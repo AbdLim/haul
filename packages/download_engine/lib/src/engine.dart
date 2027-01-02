@@ -37,12 +37,14 @@ class DownloadEngine implements EngineApi {
        _ownsClient = client == null,
        _maxConcurrent = maxConcurrentDownloads;
 
+  /// Has no `maxConnectionsPerHost`: past that limit a request waits without
+  /// a timeout, so one busy download would keep every other download from the
+  /// same site connecting. The queue and each download's own limit bound it.
   static HttpClient _defaultClient() => HttpClient()
     ..autoUncompress = false
     // A host that does not even accept the connection fails in 15 s instead
     // of the system's much longer wait.
-    ..connectionTimeout = const Duration(seconds: 15)
-    ..maxConnectionsPerHost = 16;
+    ..connectionTimeout = const Duration(seconds: 15);
 
   final HttpClient _client;
   final bool _ownsClient;
@@ -110,10 +112,10 @@ class DownloadEngine implements EngineApi {
     }
     // A restored download never starts by itself. Anything that was in
     // flight when the app last closed comes back paused.
-    final interrupted =
-        saved.status.isActive || saved.status == DownloadStatus.queued;
     final entry = _Entry(
-      interrupted ? saved.copyWith(status: DownloadStatus.paused) : saved,
+      saved.status.isUnderway
+          ? saved.copyWith(status: DownloadStatus.paused)
+          : saved,
     );
     _entries[id] = entry;
     _emit(entry.snapshot);
@@ -300,8 +302,12 @@ class DownloadEngine implements EngineApi {
   void _discard(_Entry entry) {
     final part = entry.snapshot.partPath;
     if (part != null) {
-      final f = File(part);
-      if (f.existsSync()) f.deleteSync();
+      try {
+        final f = File(part);
+        if (f.existsSync()) f.deleteSync();
+      } on FileSystemException {
+        // A file that cannot be deleted must not keep the download listed.
+      }
     }
     _entries.remove(entry.snapshot.id);
     _events.add(RemovedEvent(entry.snapshot.id));

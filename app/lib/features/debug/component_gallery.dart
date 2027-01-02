@@ -89,7 +89,7 @@ class _GalleryPanelState extends State<GalleryPanel> {
                   runSpacing: HaulSpace.s,
                   children: [
                     HaulButton(
-                      label: 'Add URL',
+                      label: 'Add download',
                       icon: HaulIcons.plus,
                       kind: HaulButtonKind.primary,
                       onPressed: () {},
@@ -217,11 +217,7 @@ class _GalleryPanelState extends State<GalleryPanel> {
                   children: [
                     HaulProgressBar(value: 0.4),
                     SizedBox(height: HaulSpace.s),
-                    HaulProgressBar(value: 1, tone: HaulProgressTone.success),
-                    SizedBox(height: HaulSpace.s),
-                    HaulProgressBar(value: 0.7, tone: HaulProgressTone.danger),
-                    SizedBox(height: HaulSpace.s),
-                    HaulProgressBar(value: 0.2, tone: HaulProgressTone.neutral),
+                    HaulProgressBar(value: 0.7, active: true),
                   ],
                 ),
               ),
@@ -265,7 +261,7 @@ class _GalleryPanelState extends State<GalleryPanel> {
                         HaulMenuItem(
                           label: 'Copy URL',
                           icon: HaulIcons.copy,
-                          shortcut: '${PlatformNames.commandSymbol}C',
+                          shortcut: PlatformNames.shortcut('C'),
                           onSelected: () {},
                         ),
                         const HaulMenuDivider(),

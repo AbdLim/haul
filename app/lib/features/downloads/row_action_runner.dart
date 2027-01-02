@@ -38,6 +38,7 @@ Future<void> runRowAction(
               ? '${rowTitle(losing.single.snapshot)} comes from a server that does not allow resuming. If you pause it now, it will start again from the beginning.'
               : '${losing.length} of these come from servers that do not allow resuming. If you pause them now, they will start again from the beginning.',
           confirmLabel: 'Pause anyway',
+          destructive: true,
           cancelLabel: 'Keep downloading',
         );
         if (!ok) return;
@@ -81,6 +82,7 @@ Future<void> runRowAction(
         message:
             'Anything already downloaded is deleted, and the ${targets.length == 1 ? 'download is' : 'downloads are'} removed from the list.',
         confirmLabel: 'Cancel download',
+        destructive: true,
         cancelLabel: 'Keep',
       );
       if (!ok) return;
@@ -98,6 +100,7 @@ Future<void> runRowAction(
         message:
             '${targets.length == 1 ? 'The file is' : 'The files are'} moved to the ${PlatformNames.trash} and removed from the list.',
         confirmLabel: 'Move to ${PlatformNames.trash}',
+        destructive: true,
         cancelLabel: 'Keep',
       );
       if (!ok) return;

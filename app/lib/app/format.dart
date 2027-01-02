@@ -20,3 +20,7 @@ String formatEta(Duration d) {
   if (d.inMinutes >= 1) return '${d.inMinutes}m ${two(d.inSeconds % 60)}s';
   return '${d.inSeconds}s';
 }
+
+/// A long folder path cut from the left, so the end, which says most, stays.
+String shortenPath(String path, {int max = 52}) =>
+    path.length <= max ? path : '…${path.substring(path.length - (max - 1))}';

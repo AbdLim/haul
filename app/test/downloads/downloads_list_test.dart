@@ -125,10 +125,13 @@ void main() {
     expect(find.text('Waiting in the queue'), findsOneWidget);
     expect(find.text('Connecting…'), findsOneWidget);
     expect(find.text('30.0 MB of 100 MB'), findsOneWidget);
-    expect(find.text('Paused · 40.0 MB of 100 MB'), findsOneWidget);
-    expect(find.text('Completed · 100 MB'), findsOneWidget);
+    expect(find.text('Paused, 40.0 MB of 100 MB'), findsOneWidget);
+    expect(find.text('100 MB'), findsOneWidget);
     expect(find.text('The file was not found on the server'), findsOneWidget);
-    expect(find.text('Link expired · needs a fresh link'), findsOneWidget);
+    expect(
+      find.text('The link has expired. Add a new one to carry on.'),
+      findsOneWidget,
+    );
     expect(find.textContaining('404'), findsNothing);
     await shutDown(tester, env);
   });
@@ -190,8 +193,9 @@ void main() {
     await tester.runAsync(realDelay);
     await tester.pump(const Duration(milliseconds: 400));
 
+    expect(find.text('25.0 MB of 100 MB, 1m 15s left'), findsOneWidget);
     expect(
-      find.text('25.0 MB of 100 MB · 2.00 MB/s · 1m 15s left'),
+      find.descendant(of: rowFor('d'), matching: find.text('2.00 MB/s')),
       findsOneWidget,
     );
     final bar = tester.widget<HaulProgressBar>(
@@ -336,41 +340,76 @@ void main() {
     });
   });
 
-  group('hover button', () {
+  group('row buttons', () {
     Finder pauseButton() => find.byWidgetPredicate(
       (w) =>
           w is HaulIconButton &&
           (w.tooltip == 'Pause' || w.tooltip == 'Resume'),
     );
 
-    testWidgets('is hidden until the pointer is over the row', (tester) async {
+    Finder cancelButton() => find.byWidgetPredicate(
+      (w) => w is HaulIconButton && w.tooltip == 'Cancel download',
+    );
+
+    testWidgets('every unfinished row can be cancelled, without hovering', (
+      tester,
+    ) async {
+      final env = await boot(tester);
+      for (final status in DownloadStatus.values) {
+        await seedSnapshot(
+          tester,
+          env,
+          snap(status.name, status),
+          'Compressed',
+        );
+      }
+      for (final status in DownloadStatus.values) {
+        expect(
+          find.descendant(of: rowFor(status.name), matching: cancelButton()),
+          status == DownloadStatus.completed ? findsNothing : findsOneWidget,
+          reason: status.name,
+        );
+      }
+      await shutDown(tester, env);
+    });
+
+    testWidgets('Cancel asks, then cancels', (tester) async {
       final env = await boot(tester);
       await seedSnapshot(
         tester,
         env,
-        snap('a', DownloadStatus.downloading),
+        snap('a', DownloadStatus.probing),
         'Compressed',
       );
-      double opacity() => tester
-          .widget<AnimatedOpacity>(
-            find
-                .descendant(
-                  of: rowFor('a'),
-                  matching: find.byType(AnimatedOpacity),
-                )
-                .first,
-          )
-          .opacity;
-      expect(opacity(), 0);
+      env.engine.commands.clear();
+      await tester.tap(cancelButton());
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(env.engine.commands, isEmpty);
+      await tester.tap(find.text('Cancel download'));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(env.engine.commands.whereType<CancelCommand>().single.id, 'a');
+      await shutDown(tester, env);
+    });
 
+    testWidgets('a finished row shows the way to its file on hover', (
+      tester,
+    ) async {
+      final env = await boot(tester);
+      await seedSnapshot(
+        tester,
+        env,
+        snap('a', DownloadStatus.completed),
+        'Compressed',
+      );
+      final show = find.byWidgetPredicate(
+        (w) => w is HaulIconButton && w.tooltip.startsWith('Show in'),
+      );
+      expect(show, findsNothing);
       final g = await tester.createGesture(kind: PointerDeviceKind.mouse);
       await g.addPointer(location: const Offset(-50, -50));
       await g.moveTo(tester.getCenter(find.text('a.zip')));
       await tester.pump();
-      expect(opacity(), 1);
-      await g.moveTo(const Offset(5, 5));
-      await tester.pump();
-      expect(opacity(), 0);
+      expect(show, findsOneWidget);
       await shutDown(tester, env);
     });
 
@@ -433,7 +472,7 @@ void main() {
 
   group('completion', () {
     testWidgets(
-      'a download that finishes draws its check mark and the bar turns green',
+      'a download that finishes draws its check mark and loses its bar',
       (tester) async {
         final env = await boot(tester);
         await seedSnapshot(
@@ -455,15 +494,7 @@ void main() {
           find.byType(CompletionCheck),
         );
         expect(check.animate, isTrue);
-        final bar = tester.widget<HaulProgressBar>(
-          find.descendant(
-            of: rowFor('a'),
-            matching: find.byType(HaulProgressBar),
-          ),
-        );
-        expect(bar.tone, HaulProgressTone.success);
-        expect(bar.value, 1);
-        expect(bar.active, isFalse);
+        expect(find.byType(HaulProgressBar), findsNothing);
 
         await tester.pump(const Duration(milliseconds: 600));
         expect(tester.hasRunningAnimations, isFalse);

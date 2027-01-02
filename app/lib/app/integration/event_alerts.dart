@@ -44,16 +44,11 @@ class EventAlerts {
   var _busy = false;
   var _completedWhileBusy = false;
 
-  static bool _isBusy(DownloadStatus s) =>
-      s == DownloadStatus.queued ||
-      s == DownloadStatus.probing ||
-      s == DownloadStatus.downloading;
-
   void _prime(DownloadsState state) {
     if (!state.loaded) return;
     _primed = true;
     _status = {for (final d in state.downloads) d.id: d.snapshot.status};
-    _busy = state.downloads.any((d) => _isBusy(d.snapshot.status));
+    _busy = state.downloads.any((d) => d.snapshot.status.isUnderway);
   }
 
   void _onState(DownloadsState state) {
@@ -72,7 +67,7 @@ class EventAlerts {
     }
     _status = next;
 
-    final busyNow = state.downloads.any((d) => _isBusy(d.snapshot.status));
+    final busyNow = state.downloads.any((d) => d.snapshot.status.isUnderway);
     if (!_busy && busyNow) _completedWhileBusy = false;
     if (finished.isNotEmpty) _completedWhileBusy = true;
     final queueEnded = _busy && !busyNow && _completedWhileBusy;

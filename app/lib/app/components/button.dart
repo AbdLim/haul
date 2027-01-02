@@ -12,6 +12,9 @@ enum HaulButtonKind {
   /// An ordinary action: a quiet filled button with an outline.
   secondary,
 
+  /// Throws something away: an ordinary button, lettered in the danger colour.
+  danger,
+
   /// Text only until hovered.
   ghost,
 }
@@ -52,17 +55,17 @@ class HaulButton extends StatelessWidget {
         final (fill, border, fg) = switch (kind) {
           HaulButtonKind.primary => (
             s.pressed
-                ? Color.lerp(c.accent, const Color(0xFF000000), 0.12)!
+                ? Color.lerp(c.accent, c.onAccent, 0.16)!
                 : s.hovered
-                ? Color.lerp(c.accent, const Color(0xFFFFFFFF), 0.14)!
+                ? Color.lerp(c.accent, c.onAccent, 0.08)!
                 : c.accent,
             null as Color?,
             c.onAccent,
           ),
-          HaulButtonKind.secondary => (
+          HaulButtonKind.secondary || HaulButtonKind.danger => (
             s.hovered || s.pressed ? c.bgElevated : c.bgSurface,
             c.borderSubtle,
-            c.textPrimary,
+            kind == HaulButtonKind.danger ? c.danger : c.textPrimary,
           ),
           HaulButtonKind.ghost => (
             s.hovered || s.pressed ? c.bgSurface : c.bgSurface.withAlpha(0),
@@ -147,8 +150,8 @@ class HaulIconButton extends StatelessWidget {
           opacity: s.enabled ? 1 : 0.4,
           child: FadeBox(
             color: s.hovered || s.pressed
-                ? c.bgSurface
-                : c.bgSurface.withAlpha(0),
+                ? theme.hoverFill
+                : theme.hoverFill.withAlpha(0),
             radius: HaulRadii.control,
             width: size,
             height: size,

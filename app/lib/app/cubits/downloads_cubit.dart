@@ -72,8 +72,7 @@ class DownloadsCubit extends Cubit<DownloadsState> {
   /// Pauses everything that is running or waiting.
   void pauseAll() {
     for (final d in state.downloads) {
-      final s = d.snapshot.status;
-      if (s.isActive || s == DownloadStatus.queued) _repo.pause(d.id);
+      if (d.snapshot.status.isUnderway) _repo.pause(d.id);
     }
   }
 

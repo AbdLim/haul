@@ -42,17 +42,19 @@ class HaulCheckbox extends StatelessWidget {
             children: [
               FadeBox(
                 color: value
-                    ? c.accent
+                    ? c.textPrimary
                     : (s.hovered ? c.bgElevated : c.bgSurface),
                 radius: 4,
-                border: Border.all(color: value ? c.accent : c.borderSubtle),
+                border: Border.all(
+                  color: value ? c.textPrimary : c.borderSubtle,
+                ),
                 width: 16,
                 height: 16,
                 alignment: Alignment.center,
                 child: AnimatedOpacity(
                   opacity: value ? 1 : 0,
                   duration: Motion.of(context, Motion.hover),
-                  child: HaulIcon(HaulIcons.check, size: 12, color: c.onAccent),
+                  child: HaulIcon(HaulIcons.check, size: 12, color: c.bgWindow),
                 ),
               ),
               if (label != null) ...[

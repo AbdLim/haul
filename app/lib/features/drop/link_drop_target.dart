@@ -30,7 +30,7 @@ class LinkDropController extends ChangeNotifier {
 
 /// Lets a link be dropped anywhere on the window: while one is dragged over,
 /// a full-window overlay says to drop it to download it, and dropping opens
-/// the Add URL dialog with the link filled in. A drop with no link in it
+/// the Add download dialog with the link filled in. A drop with no link in it
 /// does nothing.
 class LinkDropTarget extends StatefulWidget {
   const LinkDropTarget({

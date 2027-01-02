@@ -63,7 +63,7 @@ void main() {
     expect(cubit.state.selection, {'a', 'c'});
   });
 
-  test('the Add URL dialog opens with an optional link', () {
+  test('the Add download dialog opens with an optional link', () {
     cubit.showSettings();
     cubit.openAddDialog(url: 'https://e.com/f.zip');
     expect(cubit.state.addDialogOpen, isTrue);

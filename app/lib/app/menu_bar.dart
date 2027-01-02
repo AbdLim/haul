@@ -64,7 +64,7 @@ class HaulMenuBar extends StatelessWidget {
       label: 'File',
       menus: [
         PlatformMenuItem(
-          label: 'New Download…',
+          label: 'Add Download…',
           shortcut: cmd(LogicalKeyboardKey.keyN),
           onSelected: c.newDownload,
         ),

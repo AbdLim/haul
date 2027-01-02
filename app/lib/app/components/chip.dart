@@ -30,10 +30,10 @@ class HaulChip extends StatelessWidget {
       semanticLabel: label,
       builder: (context, s) => FadeBox(
         color: selected
-            ? c.accent.withAlpha(0x26)
+            ? theme.selection
             : (s.hovered ? c.bgElevated : c.bgSurface),
         radius: HaulRadii.control,
-        border: Border.all(color: selected ? c.accent : c.borderSubtle),
+        border: Border.all(color: selected ? c.textPrimary : c.borderSubtle),
         height: 24,
         padding: EdgeInsets.only(left: 8, right: onDeleted == null ? 8 : 4),
         child: Row(
@@ -41,9 +41,7 @@ class HaulChip extends StatelessWidget {
           children: [
             Text(
               label,
-              style: theme.text.caption.copyWith(
-                color: selected ? c.accentText : c.textPrimary,
-              ),
+              style: theme.text.caption.copyWith(color: c.textPrimary),
             ),
             if (onDeleted != null) ...[
               const SizedBox(width: 4),

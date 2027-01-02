@@ -8,6 +8,9 @@ enum DownloadStatus {
   needsRefresh;
 
   bool get isActive => this == probing || this == downloading;
+
+  /// Running, or waiting for its turn to.
+  bool get isUnderway => this == queued || isActive;
   bool get isFinished => this == completed;
 
   /// Statuses a user can restart from.

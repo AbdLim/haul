@@ -4,18 +4,26 @@ import '../../data/setting_keys.dart';
 /// The panes of the Settings view, in the order the list shows them.
 enum SettingsPane {
   general('General'),
-  fileTypes('File types'),
-  saveTo('Save to'),
+  appearance('Appearance'),
+  notifications('Notifications and sounds'),
   downloads('Downloads'),
+  saveTo('Save to'),
+  browser('Browser'),
   connection('Connection'),
   proxy('Proxy'),
   siteLogins('Site logins'),
-  notifications('Notifications and sounds'),
-  appearance('Appearance'),
   about('About');
 
   const SettingsPane(this.title);
   final String title;
+
+  /// The panes as the list groups them: the app, downloads, the network.
+  static const groups = [
+    [general, appearance, notifications],
+    [downloads, saveTo, browser],
+    [connection, proxy, siteLogins],
+    [about],
+  ];
 
   /// The settings this pane owns, which "Reset this pane" puts back to their
   /// defaults. Settings kept in their own tables (categories, site rules,
@@ -26,10 +34,11 @@ enum SettingsPane {
       Keys.startHidden,
       Keys.resumeOnLaunch,
       Keys.keepAwake,
-      Keys.browserIntegrationEnabled,
-      Keys.bridgePort,
     ],
-    SettingsPane.fileTypes => [
+    SettingsPane.browser => [
+      Keys.browserIntegrationEnabled,
+      Keys.autoStartBrowserDownloads,
+      Keys.bridgePort,
       Keys.interceptExtensions,
       Keys.interceptMinBytes,
     ],
@@ -38,7 +47,6 @@ enum SettingsPane {
       Keys.rememberLastFolderPerCategory,
     ],
     SettingsPane.downloads => [
-      Keys.autoStartBrowserDownloads,
       Keys.maxConcurrentDownloads,
       Keys.duplicateAction,
       Keys.autoRemoveCompleted,

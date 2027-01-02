@@ -163,6 +163,35 @@ void main() {
     expect(server.log.single.range, isNull); // plain GET from byte zero
   });
 
+  test('pausing a single-connection download stops it at once', () async {
+    server = await RangeServer.start(
+      size: 4 * mib,
+      noRanges: true,
+      throttleBytesPerSec: 200 * 1024, // about 20 seconds in all
+    );
+    final watch = Stopwatch()..start();
+    final paused = await pauseAt(taskFor(fresh()), 4 * mib, 0.05);
+    expect(paused.status, DownloadStatus.paused);
+    expect(watch.elapsed, lessThan(const Duration(seconds: 5)));
+  });
+
+  for (final noRanges in [true, false]) {
+    test('pausing does not wait for a server that went quiet part way '
+        '(${noRanges ? 'single connection' : 'segments'})', () async {
+      server = await RangeServer.start(size: 4 * mib, noRanges: noRanges);
+      server
+        ..stallAfterBytes = 256 * 1024
+        ..stallResponses = 100;
+      final task = taskFor(fresh());
+      final run = task.run();
+      // Long enough for the data to arrive and stop.
+      await Future<void>.delayed(const Duration(milliseconds: 700));
+      expect(task.snapshot.status, DownloadStatus.downloading);
+      await task.pause().timeout(const Duration(seconds: 2));
+      expect((await run).status, DownloadStatus.paused);
+    });
+  }
+
   test('a missing .part file restarts from zero', () async {
     const size = 8 * mib;
     server = await RangeServer.start(size: size, throttleBytesPerSec: 2 * mib);

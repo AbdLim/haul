@@ -82,24 +82,6 @@ class HaulColors {
     progressTrack: Color(0xFFE1E4EA),
   );
 
-  /// Token name to colour, for tests and for the debug gallery.
-  Map<String, Color> toMap() => {
-    'bg.window': bgWindow,
-    'bg.sidebar': bgSidebar,
-    'bg.surface': bgSurface,
-    'bg.elevated': bgElevated,
-    'border.subtle': borderSubtle,
-    'text.primary': textPrimary,
-    'text.secondary': textSecondary,
-    'accent': accent,
-    'accent.text': accentText,
-    'on.accent': onAccent,
-    'success': success,
-    'warning': warning,
-    'danger': danger,
-    'progress.track': progressTrack,
-  };
-
   static HaulColors lerp(HaulColors a, HaulColors b, double t) {
     Color c(Color x, Color y) => Color.lerp(x, y, t)!;
     return HaulColors(

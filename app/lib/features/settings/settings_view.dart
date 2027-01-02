@@ -10,16 +10,16 @@ import '../../app/theme/haul_theme.dart';
 import '../shell/header_drag_area.dart';
 import 'about_pane.dart';
 import 'appearance_pane.dart';
+import 'browser_pane.dart';
 import 'connection_pane.dart';
+import 'downloads_pane.dart';
+import 'general_pane.dart';
 import 'notifications_pane.dart';
 import 'proxy_pane.dart';
-import 'site_logins_pane.dart';
-import 'downloads_pane.dart';
-import 'file_types_pane.dart';
-import 'save_to_pane.dart';
-import 'general_pane.dart';
 import 'reset_pane.dart';
+import 'save_to_pane.dart';
 import 'settings_pane.dart';
+import 'site_logins_pane.dart';
 
 /// The Settings view, which takes the place of the downloads: a list of panes
 /// on the left and the chosen pane on the right. Every control saves as it is
@@ -102,7 +102,7 @@ class SettingsView extends StatelessWidget {
 
   static Widget _body(SettingsPane pane) => switch (pane) {
     SettingsPane.general => const GeneralPane(),
-    SettingsPane.fileTypes => const FileTypesPane(),
+    SettingsPane.browser => const BrowserPane(),
     SettingsPane.saveTo => const SaveToPane(),
     SettingsPane.downloads => const DownloadsPane(),
     SettingsPane.connection => const ConnectionPane(),
@@ -145,7 +145,6 @@ class _PaneHeader extends StatelessWidget {
           const SizedBox(width: HaulSpace.s),
           HaulButton(
             label: 'Done',
-            kind: HaulButtonKind.primary,
             onPressed: () => context.read<ShellCubit>().showDownloads(),
           ),
         ],
@@ -159,7 +158,6 @@ class _PaneList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = HaulTheme.of(context);
     final selected = context.select<ShellCubit, SettingsPane>(
       (c) => c.state.settingsPane,
     );
@@ -169,34 +167,42 @@ class _PaneList extends StatelessWidget {
         padding: const EdgeInsets.all(HaulSpace.s),
         children: [
           const SizedBox(height: HaulSpace.m),
-          for (final p in SettingsPane.values)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 2),
-              child: HaulPressable(
-                semanticLabel: p.title,
-                onPressed: () => context.read<ShellCubit>().selectPane(p),
-                builder: (context, state) => AnimatedContainer(
-                  duration: Motion.of(context, Motion.hover),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 7,
-                  ),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(HaulRadii.control),
-                    color: p == selected
-                        ? theme.colors.accent.withAlpha(0x22)
-                        : (state.hovered ? theme.hoverFill : null),
-                  ),
-                  child: Text(
-                    p.title,
-                    style: p == selected
-                        ? theme.text.bodyStrong
-                        : theme.text.body,
-                  ),
-                ),
-              ),
-            ),
+          for (final group in SettingsPane.groups) ...[
+            for (final p in group) _PaneItem(pane: p, selected: p == selected),
+            const SizedBox(height: HaulSpace.m),
+          ],
         ],
+      ),
+    );
+  }
+}
+
+class _PaneItem extends StatelessWidget {
+  const _PaneItem({required this.pane, required this.selected});
+  final SettingsPane pane;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = HaulTheme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 2),
+      child: HaulPressable(
+        semanticLabel: pane.title,
+        onPressed: () => context.read<ShellCubit>().selectPane(pane),
+        builder: (context, state) => FadeBox(
+          color: selected
+              ? theme.selection
+              : (state.hovered
+                    ? theme.hoverFill
+                    : theme.hoverFill.withAlpha(0)),
+          radius: HaulRadii.control,
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+          child: Text(
+            pane.title,
+            style: selected ? theme.text.bodyStrong : theme.text.body,
+          ),
+        ),
       ),
     );
   }

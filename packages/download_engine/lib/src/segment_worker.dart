@@ -9,6 +9,8 @@ import 'models/download_request.dart';
 import 'models/segment.dart';
 import 'network_settings.dart';
 import 'request_headers.dart';
+import 'status_error.dart';
+import 'stoppable.dart';
 
 /// The live, mutable state of one segment. The task owns these and turns
 /// them into immutable [Segment]s for snapshots. [end] can be lowered
@@ -93,12 +95,12 @@ class SegmentWorker {
 
   HttpClientRequest? _http;
   bool _cancelled = false;
-
-  bool get isCancelled => _cancelled;
+  final _cancelSignal = Completer<void>();
 
   /// Stops the transfer. [run] then returns without error.
   void cancel() {
     _cancelled = true;
+    if (!_cancelSignal.isCompleted) _cancelSignal.complete();
     _http?.abort();
   }
 
@@ -115,7 +117,8 @@ class SegmentWorker {
     final ifRange = _ifRange;
 
     try {
-      final http = await client.getUrl(url);
+      final http = await openUnlessStopped(client, url, _cancelSignal.future);
+      if (http == null) return;
       _http = http;
       http.followRedirects = true;
       http.maxRedirects = 10;
@@ -151,7 +154,7 @@ class SegmentWorker {
         },
       );
 
-      await for (final chunk in stream) {
+      await for (final chunk in untilStopped(stream, _cancelSignal.future)) {
         if (_cancelled) return;
         // The end can move after a split, so look every time.
         final room = segment.end - segment.nextByte + 1;
@@ -224,59 +227,22 @@ class SegmentWorker {
     int from, {
     required bool sentIfRange,
   }) {
-    final code = response.statusCode;
-    switch (code) {
-      case 206:
-        break;
-      case 200:
-        // The server sent the whole file instead of our range. If it
-        // still carries the validator we sent, it simply ignores ranges;
-        // if the validator differs, the file really changed.
-        if (sentIfRange && !_sameValidator(response)) {
-          throw const DownloadError(
-            DownloadErrorCode.fileChanged,
-            'The file changed on the server',
-          );
-        }
+    final refusal = statusError(response.statusCode);
+    if (refusal != null) throw refusal;
+    if (response.statusCode == 200) {
+      // The server sent the whole file instead of our range. If it still
+      // carries the validator we sent, it simply ignores ranges; if the
+      // validator differs, the file really changed.
+      if (sentIfRange && !_sameValidator(response)) {
         throw const DownloadError(
-          DownloadErrorCode.rangeIgnored,
-          'The server ignored the byte range',
+          DownloadErrorCode.fileChanged,
+          'The file changed on the server',
         );
-      case 401:
-        throw const DownloadError(
-          DownloadErrorCode.authRequired,
-          'This site needs a login',
-        );
-      case 403:
-        throw const DownloadError(
-          DownloadErrorCode.forbidden,
-          'The server refused access',
-        );
-      case 404:
-        throw const DownloadError(DownloadErrorCode.notFound, 'File not found');
-      case 407:
-        throw const DownloadError(
-          DownloadErrorCode.proxyAuth,
-          'The proxy needs a login',
-        );
-      case 410:
-        throw const DownloadError(
-          DownloadErrorCode.gone,
-          'The link has expired',
-        );
-      default:
-        if (code == 408 || code == 429 || code >= 500) {
-          throw DownloadError(
-            DownloadErrorCode.server,
-            'Server responded with $code',
-            retryable: true,
-            overload: code == 429 || code == 503,
-          );
-        }
-        throw DownloadError(
-          DownloadErrorCode.unknown,
-          'Unexpected response $code',
-        );
+      }
+      throw const DownloadError(
+        DownloadErrorCode.rangeIgnored,
+        'The server ignored the byte range',
+      );
     }
 
     // The range we got must start where we asked.

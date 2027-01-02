@@ -58,6 +58,8 @@ class IsolateEngine implements EngineApi {
         maxFailures,
       ),
       debugName: 'haul-engine',
+      // One download's stray error must not take every other one with it.
+      errorsAreFatal: false,
     );
     final commands = await ready.future;
     engine = IsolateEngine._(isolate, commands, receive, events);

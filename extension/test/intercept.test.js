@@ -6,7 +6,7 @@ const C = require('../src/common.js');
 const { startMockBridge } = require('./mock_bridge.js');
 
 const settings = (over = {}) => ({ ...C.DEFAULTS, ...over });
-const item = (over = {}) => ({ id: 1, url: 'https://example.com/files/a.zip', filename: '', ...over });
+const item = (over = {}) => ({ id: 1, url: 'https://example.com/files/a.zip', filename: '', state: 'in_progress', ...over });
 const verdict = (i, s = settings()) => C.shouldIntercept(i, s, 'me');
 
 test('a listed type is taken, whatever its size', () => {
@@ -16,6 +16,11 @@ test('a listed type is taken, whatever its size', () => {
 
 test('the file name wins over the link when the browser knows it', () => {
   assert.equal(verdict(item({ url: 'https://e.com/download?id=7', filename: '/Users/a/Downloads/setup.dmg' })).ok, true);
+});
+
+test('a download from the browser\'s history is left alone', () => {
+  assert.equal(verdict(item({ state: 'complete' })).ok, false);
+  assert.equal(verdict(item({ state: 'interrupted' })).ok, false);
 });
 
 test('check 1: the switch', () => {

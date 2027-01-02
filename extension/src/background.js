@@ -49,13 +49,10 @@ api.downloads.onCreated.addListener((item) => {
 async function takeOver(item) {
   const s = await H.loadSettings();
 
-  // 1 to 5: switched on, http(s), not ours, not excluded, a type or size we take.
   if (!H.shouldIntercept(item, s, api.runtime.id).ok) return;
 
-  // 6: the app answers quickly.
   if (!(await H.ping(s.port, H.PING_TIMEOUT_MS)).ok) return;
 
-  // 7: the app accepts it.
   const payload = H.buildPayload(item, await cookiesFor(item), navigator.userAgent, H.browserName());
   const sent = await H.postDownload(s.port, s.token, payload);
   if (!sent.ok) return;

@@ -1,4 +1,3 @@
-import 'package:download_engine/download_engine.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -9,9 +8,9 @@ import '../../app/motion/animated_list_item.dart';
 import '../../app/theme/haul_theme.dart';
 import '../../data/downloads_dao.dart';
 import '../sidebar/sidebar.dart';
+import '../updates/update_banner.dart';
 import 'download_row.dart';
 import 'empty_state.dart';
-import '../updates/update_banner.dart';
 import 'first_run_card.dart';
 import 'list_logic.dart';
 import 'row_action_runner.dart';
@@ -66,13 +65,6 @@ class _DownloadsListState extends State<DownloadsList> {
     _focus.requestFocus();
   }
 
-  /// The hover button: pause what is running or waiting, resume the rest.
-  void _toggle(StoredDownload d) {
-    final s = d.snapshot.status;
-    final running = s.isActive || s == DownloadStatus.queued;
-    runRowAction(context, running ? RowAction.pause : RowAction.resume, [d]);
-  }
-
   /// Space: pause what runs, or resume what is paused.
   void _space() {
     final selected = _selected();
@@ -114,7 +106,6 @@ class _DownloadsListState extends State<DownloadsList> {
           icon: iconById[d.categoryId] ?? Sidebar.iconForCategory(''),
           selected: shell.selection.contains(d.id),
           onPressed: () => _click(visible, d.id),
-          onTogglePause: () => _toggle(d),
           onMenuOpen: () => _selectForMenu(d.id),
           menuBuilder: (_) => buildRowMenu(
             _selected(),

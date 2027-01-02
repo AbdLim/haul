@@ -165,11 +165,14 @@
     return (excluded || []).some((e) => host === e || host.endsWith('.' + e));
   }
 
-  // The first five checks, in order. Resolves to {ok, reason}.
+  // Every check that needs only the item, in order. Returns {ok, reason}.
   // `item` is a browser download item; `ownId` is this extension's id.
   function shouldIntercept(item, s, ownId) {
     if (!s.enabled) return { ok: false, reason: 'switched off' };
     if (s.config && s.config.enabled === false) return { ok: false, reason: 'switched off in Haul' };
+    // When the browser starts it announces every download in its history too.
+    // Only one that is running is new.
+    if (item.state !== 'in_progress') return { ok: false, reason: 'not running' };
     const scheme = schemeOf(item.url);
     if (scheme !== 'http' && scheme !== 'https') return { ok: false, reason: 'not an http link' };
     if (item.byExtensionId && item.byExtensionId === ownId) return { ok: false, reason: 'started by Haul' };

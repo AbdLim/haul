@@ -18,11 +18,8 @@ abstract final class PlatformNames {
   static String get credentialStore =>
       _mac ? 'your Keychain' : 'your Windows account';
 
-  /// The key that runs a menu command, for a sentence.
-  static String get commandKey => _mac ? 'Command' : 'Control';
-
-  /// The same key, as a shortcut is written: ⌘ or Ctrl.
-  static String get commandSymbol => _mac ? '⌘' : 'Ctrl';
+  /// A menu command's shortcut as it is written: ⌘N or Ctrl+N.
+  static String shortcut(String key) => _mac ? '⌘$key' : 'Ctrl+$key';
 
   /// The computer itself: a Mac or a PC.
   static String get computer => _mac ? 'Mac' : 'PC';

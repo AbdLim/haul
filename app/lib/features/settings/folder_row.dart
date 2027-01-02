@@ -3,20 +3,15 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../app/components/components.dart';
 import '../../app/dependencies.dart';
+import '../../app/format.dart';
 import '../../app/theme/haul_theme.dart';
 
 /// A folder path with a "Choose…" button that opens the system's chooser.
 class FolderControl extends StatelessWidget {
-  const FolderControl({
-    required this.path,
-    required this.onChosen,
-    this.placeholder = 'Not set',
-    super.key,
-  });
+  const FolderControl({required this.path, required this.onChosen, super.key});
 
-  final String? path;
+  final String path;
   final ValueChanged<String> onChosen;
-  final String placeholder;
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +22,7 @@ class FolderControl extends StatelessWidget {
         ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 260),
           child: Text(
-            path ?? placeholder,
+            shortenPath(path, max: 36),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             textDirection: TextDirection.ltr,

@@ -16,6 +16,7 @@ import 'request_headers.dart';
 import 'segment_planner.dart';
 import 'segment_worker.dart';
 import 'speed_meter.dart';
+import 'stoppable.dart';
 
 /// Waits before retry number 1, 2, 3, ... The last value repeats.
 const defaultRetryDelays = [
@@ -119,7 +120,7 @@ class DownloadTask {
       await _finish();
       _setStatus(DownloadStatus.completed);
     } on DownloadError catch (e) {
-      await _writer?.close();
+      await _closeAfterFailure();
       // A link that worked and then stopped (403, 410) has most likely
       // expired. The data so far is good, so wait for a fresh link.
       final expired =
@@ -133,13 +134,17 @@ class DownloadTask {
         segments: _currentSegments(),
       );
       _emitSnapshot();
-    } on FileSystemException catch (e) {
-      await _writer?.close();
+    } on Object catch (e) {
+      // Anything at all: an error that got out of here would leave the
+      // download looking busy, with nothing left running to stop.
+      await _closeAfterFailure();
       _snapshot = _snapshot.copyWith(
         status: DownloadStatus.failed,
         error: DownloadError(
           DownloadErrorCode.unknown,
-          'File error: ${e.osError?.message ?? e.message}',
+          e is FileSystemException
+              ? 'File error: ${e.osError?.message ?? e.message}'
+              : 'Unexpected error: $e',
         ),
         segments: _currentSegments(),
       );
@@ -151,6 +156,16 @@ class DownloadTask {
       if (!_finished.isCompleted) _finished.complete();
     }
     return _snapshot;
+  }
+
+  /// Closing flushes, which fails again when the disk is what went wrong.
+  /// The first error is the one worth reporting.
+  Future<void> _closeAfterFailure() async {
+    try {
+      await _writer?.close();
+    } on FileSystemException {
+      // Already failing.
+    }
   }
 
   /// Moves the bytes. Handles the two ways a server can surprise us
@@ -171,6 +186,7 @@ class DownloadTask {
         if (e.code == DownloadErrorCode.rangeIgnored &&
             _snapshot.supportsRanges) {
           await _restartAsSingle();
+          if (_pauseRequested) return;
           continue;
         }
         if (e.code == DownloadErrorCode.fileChanged && restarts++ < 2) {
@@ -278,6 +294,12 @@ class DownloadTask {
     return cap < own ? cap : own;
   }
 
+  static DownloadError _gaveUp(DownloadError last, int failures) =>
+      DownloadError(
+        last.code,
+        '${last.message} (gave up after $failures tries)',
+      );
+
   /// Waits out the backoff for failure number [failures], or until the
   /// task is told to stop.
   Future<void> _backoff(int failures) {
@@ -312,12 +334,7 @@ class DownloadTask {
       } on DownloadError catch (e) {
         if (_pauseRequested) return null;
         if (!e.retryable) rethrow;
-        if (++failures >= maxFailures) {
-          throw DownloadError(
-            e.code,
-            '${e.message} (gave up after $failures tries)',
-          );
-        }
+        if (++failures >= maxFailures) throw _gaveUp(e, failures);
         await _backoff(failures);
       }
     }
@@ -473,12 +490,7 @@ class DownloadTask {
           if (_runningLoops > _connectionLimit) return true;
         }
         if (segment.downloaded > before) failures = 0;
-        if (++failures >= maxFailures) {
-          throw DownloadError(
-            e.code,
-            '${e.message} (gave up after $failures tries)',
-          );
-        }
+        if (++failures >= maxFailures) throw _gaveUp(e, failures);
       } finally {
         _workers.remove(worker);
       }
@@ -520,6 +532,9 @@ class DownloadTask {
   // -- single-connection transfer -----------------------------------------
 
   Future<void> _downloadSingle() async {
+    // Unlike a segment's, this count never resets: every retry starts from
+    // zero, so new bytes are not progress, and a server that always drops
+    // part way would be asked for the same bytes forever.
     var failures = 0;
     final state = _states.first;
     while (true) {
@@ -528,14 +543,7 @@ class DownloadTask {
         return;
       } on DownloadError catch (e) {
         if (!e.retryable || _pauseRequested) rethrow;
-        // Without ranges every retry starts from zero.
-        if (state.downloaded > 0) failures = 0;
-        if (++failures >= maxFailures) {
-          throw DownloadError(
-            e.code,
-            '${e.message} (gave up after $failures tries)',
-          );
-        }
+        if (++failures >= maxFailures) throw _gaveUp(e, failures);
         state
           ..downloaded = 0
           ..end = (_snapshot.totalBytes ?? 0) - 1;
@@ -550,13 +558,15 @@ class DownloadTask {
     final request = _snapshot.request;
     final state = _states.first;
     state.status = SegmentStatus.active;
-    final http = await _client.getUrl(request.url);
-    _singleRequest = http;
-    http.followRedirects = true;
-    http.maxRedirects = 10;
-    applyRequestHeaders(http, request, network: network?.config);
+    final stop = _stopSignal.future;
 
     try {
+      final http = await openUnlessStopped(_client, request.url, stop);
+      if (http == null) return;
+      _singleRequest = http;
+      http.followRedirects = true;
+      http.maxRedirects = 10;
+      applyRequestHeaders(http, request, network: network?.config);
       final response = await http.close().timeout(
         stallTimeout,
         onTimeout: () {
@@ -578,9 +588,13 @@ class DownloadTask {
         );
       }
       var offset = 0;
-      await for (final chunk in response.timeout(stallTimeout)) {
+      await for (final chunk in untilStopped(
+        response.timeout(stallTimeout),
+        stop,
+      )) {
         final bytes = chunk is Uint8List ? chunk : Uint8List.fromList(chunk);
         await limiter?.acquire(bytes.length);
+        if (_pauseRequested) return;
         await _writer!.write(offset, bytes);
         offset += bytes.length;
         state.downloaded = offset;
@@ -594,6 +608,8 @@ class DownloadTask {
         e.message,
         retryable: true,
       );
+    } on TlsException catch (e) {
+      throw DownloadError(DownloadErrorCode.network, 'TLS error: ${e.message}');
     } on TimeoutException {
       throw const DownloadError(
         DownloadErrorCode.network,

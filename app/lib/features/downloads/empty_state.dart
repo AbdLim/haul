@@ -56,14 +56,13 @@ class DownloadsEmptyState extends StatelessWidget {
               const SizedBox(height: HaulSpace.m),
               Text(
                 'Paste a link or press '
-                '${PlatformNames.commandSymbol}N to add a download',
+                '${PlatformNames.shortcut('N')} to add a download',
                 style: theme.text.body,
               ),
               const SizedBox(height: HaulSpace.m),
               HaulButton(
-                label: 'Add URL',
+                label: 'Add download',
                 icon: HaulIcons.plus,
-                kind: HaulButtonKind.primary,
                 onPressed: () => context.read<ShellCubit>().openAddDialog(),
               ),
             ] else

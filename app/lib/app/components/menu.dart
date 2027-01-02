@@ -337,7 +337,9 @@ class _Row extends StatelessWidget {
             height: 28,
             padding: const EdgeInsets.symmetric(horizontal: 8),
             decoration: BoxDecoration(
-              color: highlighted ? theme.hoverFill : const Color(0x00000000),
+              color: highlighted
+                  ? theme.hoverFill
+                  : theme.hoverFill.withAlpha(0),
               borderRadius: BorderRadius.circular(HaulRadii.control - 2),
             ),
             child: Row(
@@ -345,7 +347,11 @@ class _Row extends StatelessWidget {
                 SizedBox(
                   width: 18,
                   child: item.checked
-                      ? HaulIcon(HaulIcons.check, size: 14, color: c.accentText)
+                      ? HaulIcon(
+                          HaulIcons.check,
+                          size: 14,
+                          color: c.textPrimary,
+                        )
                       : item.icon == null
                       ? null
                       : HaulIcon(item.icon!, size: 14, color: fg),

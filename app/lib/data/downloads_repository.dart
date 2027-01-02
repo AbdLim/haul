@@ -1,10 +1,18 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:download_engine/download_engine.dart';
 
 import 'database.dart';
 import 'downloads_dao.dart';
 import 'setting_keys.dart';
+
+/// An id for a new download: the time it was added, and enough chance that two
+/// added in the same instant differ.
+String newDownloadId() =>
+    '${DateTime.now().microsecondsSinceEpoch}-${_rng.nextInt(1 << 32).toRadixString(36)}';
+
+final _rng = Random();
 
 /// The one place that talks to the engine. It owns the engine, mirrors its
 /// events into the database, and exposes streams for the UI. Nothing else in
@@ -39,8 +47,6 @@ class DownloadsRepository {
   // -- reading -------------------------------------------------------------
 
   Stream<List<StoredDownload>> watchDownloads() => _db.downloadsDao.watchAll();
-  Stream<StoredDownload?> watchDownload(String id) =>
-      _db.downloadsDao.watchOne(id);
   Future<List<StoredDownload>> downloads() => _db.downloadsDao.all();
 
   /// Live numbers (speed, ETA, per-segment bytes), a few times a second.
@@ -98,12 +104,7 @@ class DownloadsRepository {
         await _db.downloadsDao.deleteById(d.id);
         continue;
       }
-      final s = d.snapshot.status;
-      if (s == DownloadStatus.downloading ||
-          s == DownloadStatus.probing ||
-          s == DownloadStatus.queued) {
-        interrupted.add(d.id);
-      }
+      if (d.snapshot.status.isUnderway) interrupted.add(d.id);
       restore(d);
     }
     if (resumeOnLaunch) {

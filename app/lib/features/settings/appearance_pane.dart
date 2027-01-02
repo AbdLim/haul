@@ -5,7 +5,6 @@ import '../../app/components/components.dart';
 import '../../app/dependencies.dart';
 import '../../app/platform_names.dart';
 import '../../data/setting_keys.dart';
-import 'general_pane.dart';
 import 'setting_builder.dart';
 import 'settings_widgets.dart';
 
@@ -23,7 +22,7 @@ class AppearancePane extends StatelessWidget {
           children: [
             SettingsRow(
               label: 'Theme',
-              help: 'System follows your Mac.',
+              help: 'System follows your ${PlatformNames.computer}.',
               control: SettingBuilder<AppThemeMode>(
                 settingKey: Keys.themeMode,
                 builder: (context, mode) => SizedBox(
@@ -58,13 +57,10 @@ class AppearancePane extends StatelessWidget {
                 ),
               ),
             ),
-            SettingsRow(
+            SettingsToggleRow(
+              settingKey: Keys.showSpeedInMenuBar,
               label: 'Show speed in the ${PlatformNames.trayArea}',
               help: 'Total download speed next to the Haul icon.',
-              control: SettingToggle(
-                settingKey: Keys.showSpeedInMenuBar,
-                label: 'Show speed in the ${PlatformNames.trayArea}',
-              ),
             ),
           ],
         ),

@@ -31,7 +31,7 @@ class UpdateBanner extends StatelessWidget {
             decoration: BoxDecoration(
               color: theme.colors.bgSurface,
               borderRadius: BorderRadius.circular(HaulRadii.row),
-              border: Border.all(color: theme.colors.accent.withAlpha(0x80)),
+              border: Border.all(color: theme.colors.borderSubtle),
             ),
             child: Padding(
               padding: const EdgeInsets.symmetric(
@@ -40,7 +40,10 @@ class UpdateBanner extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  HaulIcon(HaulIcons.download, color: theme.colors.accent),
+                  HaulIcon(
+                    HaulIcons.download,
+                    color: theme.colors.textSecondary,
+                  ),
                   const SizedBox(width: HaulSpace.s + 2),
                   Expanded(
                     child: Column(

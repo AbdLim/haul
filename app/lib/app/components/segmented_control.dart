@@ -83,7 +83,7 @@ class _HaulSegmentedControlState<T> extends State<HaulSegmentedControl<T>> {
               color: c.bgSurface,
               borderRadius: BorderRadius.circular(HaulRadii.control),
               border: Border.all(
-                color: _focused ? c.accent : c.borderSubtle,
+                color: _focused ? c.textPrimary : c.borderSubtle,
                 width: _focused ? 2 : 1,
               ),
             ),

@@ -38,16 +38,58 @@ class StubDownloads extends Cubit<DownloadsState> {
       ),
     );
   }
+
+  /// Puts finished downloads, by id and when they finished, in the list.
+  void setFinished(Map<String, DateTime> finished) => emit(
+    DownloadsState(
+      loaded: true,
+      downloads: [
+        for (final e in finished.entries)
+          StoredDownload(
+            snapshot: DownloadSnapshot(
+              request: DownloadRequest(
+                id: e.key,
+                url: Uri.parse('https://example.com/${e.key}'),
+                saveDir: '/d',
+              ),
+              status: DownloadStatus.completed,
+              fileName: '${e.key}.zip',
+            ),
+            source: 'manual',
+            createdAt: DateTime(2026),
+            completedAt: e.value,
+          ),
+      ],
+    ),
+  );
+}
+
+/// Live progress the test can set directly.
+class StubLive extends Cubit<Map<String, ProgressEvent>> {
+  StubLive() : super(const {});
+
+  void set(String id, {required int done, int? total, Duration? eta}) => emit({
+    ...state,
+    id: ProgressEvent(
+      id: id,
+      downloadedBytes: done,
+      totalBytes: total,
+      bytesPerSecond: 1,
+      segmentBytes: const [],
+      eta: eta,
+    ),
+  });
 }
 
 class StubThroughput extends Cubit<ThroughputState> {
   StubThroughput() : super(ThroughputState.idle());
 
-  void set({required int active, double speed = 0}) => emit(
+  void set({required int active, double speed = 0, Duration? eta}) => emit(
     ThroughputState(
       samples: ThroughputState.idle().samples,
       activeCount: active,
       speed: speed,
+      eta: eta,
     ),
   );
 }

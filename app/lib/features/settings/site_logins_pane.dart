@@ -82,6 +82,7 @@ class SiteLoginsPane extends StatelessWidget {
           'Haul will stop signing in to ${l.host}. '
           'Its saved password is removed from ${PlatformNames.credentialStore}.',
       confirmLabel: 'Delete',
+      destructive: true,
       cancelLabel: 'Keep',
     );
     if (yes) await deps.siteLogins.delete(l.host);

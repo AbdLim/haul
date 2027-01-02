@@ -6,7 +6,6 @@ import '../../app/dependencies.dart';
 import '../../app/theme/haul_theme.dart';
 import '../../data/setting_key.dart';
 import '../../data/setting_keys.dart';
-import 'general_pane.dart';
 import 'setting_builder.dart';
 import 'settings_widgets.dart';
 
@@ -23,13 +22,10 @@ class NotificationsPane extends StatelessWidget {
           SettingsSection(
             title: 'Notifications',
             children: [
-              SettingsRow(
+              SettingsToggleRow(
+                settingKey: Keys.notificationsEnabled,
                 label: 'Show notifications',
                 help: 'Banners from Haul in the corner of your screen.',
-                control: SettingToggle(
-                  settingKey: Keys.notificationsEnabled,
-                  label: 'Show notifications',
-                ),
               ),
               _EventToggle(
                 label: 'When a download finishes',
@@ -46,12 +42,18 @@ class NotificationsPane extends StatelessWidget {
           SettingsSection(
             title: 'Sounds',
             children: [
-              _SoundRow(label: 'Download finished', settingKey: _complete),
-              _SoundRow(label: 'Download failed', settingKey: _failed),
+              _SoundRow(
+                label: 'Download finished',
+                settingKey: Keys.soundOnComplete,
+              ),
+              _SoundRow(
+                label: 'Download failed',
+                settingKey: Keys.soundOnFailure,
+              ),
               _SoundRow(
                 label: 'All downloads finished',
                 help: 'When the queue runs empty.',
-                settingKey: _queue,
+                settingKey: Keys.soundOnQueueFinished,
               ),
             ],
           ),
@@ -60,10 +62,6 @@ class NotificationsPane extends StatelessWidget {
     );
   }
 }
-
-final _complete = Keys.soundOnComplete;
-final _failed = Keys.soundOnFailure;
-final _queue = Keys.soundOnQueueFinished;
 
 class _EventToggle extends StatelessWidget {
   const _EventToggle({
@@ -82,10 +80,7 @@ class _EventToggle extends StatelessWidget {
       opacity: enabled ? 1 : 0.45,
       child: IgnorePointer(
         ignoring: !enabled,
-        child: SettingsRow(
-          label: label,
-          control: SettingToggle(settingKey: settingKey, label: label),
-        ),
+        child: SettingsToggleRow(settingKey: settingKey, label: label),
       ),
     );
   }

@@ -5,6 +5,7 @@ import 'models/download_error.dart';
 import 'models/download_request.dart';
 import 'models/network_config.dart';
 import 'request_headers.dart';
+import 'status_error.dart';
 
 class ProbeResult {
   const ProbeResult({
@@ -117,6 +118,21 @@ Future<_Response> _send(
     throw DownloadError(DownloadErrorCode.network, 'TLS error: ${e.message}');
   } on HttpException catch (e) {
     throw DownloadError(DownloadErrorCode.network, e.message, retryable: true);
+  } on FormatException catch (e) {
+    // dart:io refuses to send some header values, such as a cookie with a
+    // line break in it.
+    http?.done.ignore();
+    http?.abort();
+    throw DownloadError(
+      DownloadErrorCode.unknown,
+      'The request could not be sent: ${e.message}',
+    );
+  } on ArgumentError {
+    // A redirect to something that is not a web address, such as `magnet:`.
+    throw const DownloadError(
+      DownloadErrorCode.unknown,
+      'The link leads to an address that cannot be downloaded',
+    );
   } on TimeoutException {
     http?.abort();
     throw const DownloadError(
@@ -128,40 +144,8 @@ Future<_Response> _send(
 }
 
 ProbeResult _fromResponse(_Response r, Uri requested, {required bool ranged}) {
-  switch (r.status) {
-    case 401:
-      throw const DownloadError(
-        DownloadErrorCode.authRequired,
-        'This site needs a login',
-      );
-    case 403:
-      throw const DownloadError(
-        DownloadErrorCode.forbidden,
-        'The server refused access',
-      );
-    case 404:
-      throw const DownloadError(DownloadErrorCode.notFound, 'File not found');
-    case 407:
-      throw const DownloadError(
-        DownloadErrorCode.proxyAuth,
-        'The proxy needs a login',
-      );
-    case 410:
-      throw const DownloadError(DownloadErrorCode.gone, 'The link has expired');
-  }
-  if (r.status == 408 || r.status == 429 || r.status >= 500) {
-    throw DownloadError(
-      DownloadErrorCode.server,
-      'Server responded with ${r.status}',
-      retryable: true,
-    );
-  }
-  if (r.status != 200 && r.status != 206) {
-    throw DownloadError(
-      DownloadErrorCode.unknown,
-      'Unexpected response ${r.status}',
-    );
-  }
+  final refusal = statusError(r.status);
+  if (refusal != null) throw refusal;
 
   var base = requested;
   for (final hop in r.redirects) {

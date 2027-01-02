@@ -17,11 +17,19 @@ class HaulCommands {
   void newDownload() => shell.openAddDialog();
   void openSettings() => shell.showSettings();
   void showDownloads() => shell.showDownloads();
+  void showFailed() => shell.filterByStatus(StatusFilter.failed);
+
+  /// Shows one download with its details, whatever the list was filtered to.
+  void showDownload(String id) {
+    shell.filterByStatus(StatusFilter.all);
+    shell.select({id});
+  }
+
   void pauseAll() => downloads.pauseAll();
   void resumeAll() => downloads.resumeAll();
 
   /// Command-V: into a text field if one has focus, otherwise open the Add
-  /// URL dialog (the dialog prefills itself from the clipboard).
+  /// download dialog (the dialog prefills itself from the clipboard).
   void paste() {
     final ctx = FocusManager.instance.primaryFocus?.context;
     if (ctx != null && _editable(ctx)) {

@@ -6,8 +6,8 @@ import 'package:path/path.dart' as p;
 import '../data/categories_repository.dart';
 import '../data/database.dart';
 import '../data/downloads_repository.dart';
-import '../data/setting_keys.dart';
 import '../data/network_sync.dart';
+import '../data/setting_keys.dart';
 import '../data/settings_engine_sync.dart';
 import '../data/settings_repository.dart';
 import '../data/site_logins_repository.dart';
@@ -18,16 +18,16 @@ import '../services/network/proxy_tester.dart';
 import '../services/network/system_proxy.dart';
 import '../services/network/url_prober.dart';
 import '../services/system/app_window.dart';
-import '../services/updates/update_checker.dart';
 import '../services/system/folder_picker.dart';
 import '../services/system/login_item.dart';
 import '../services/system/notifier.dart';
-import '../services/system/sleep_blocker.dart';
-import '../services/system/tray_host.dart';
 import '../services/system/platform_services.dart';
-import '../services/system/sound_player.dart';
 import '../services/system/secret_store.dart';
+import '../services/system/sleep_blocker.dart';
+import '../services/system/sound_player.dart';
+import '../services/system/tray_host.dart';
 import '../services/system/window_chrome.dart';
+import '../services/updates/update_checker.dart';
 
 /// Everything the UI needs, created once and passed down. Cubits get what
 /// they need from here, so tests can build the same thing with fakes.

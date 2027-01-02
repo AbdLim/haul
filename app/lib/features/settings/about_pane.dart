@@ -41,7 +41,7 @@ class AboutPane extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Version $appVersion · Free software under the GNU GPL v3 or later',
+                      'Version $appVersion. Free software under the GNU GPL v3 or later.',
                       style: theme.text.caption,
                     ),
                   ],
@@ -51,14 +51,10 @@ class AboutPane extends StatelessWidget {
           ),
         ),
         SettingsSection(
-          title: 'Haul',
+          title: 'Help',
           children: [
             SettingsRow(
-              label: 'Version',
-              control: Text(appVersion, style: theme.text.numeric),
-            ),
-            SettingsRow(
-              label: 'Help',
+              label: 'Guide',
               help: 'How to add downloads, pair your browser and fix problems.',
               control: HaulButton(
                 label: 'Open the guide',
@@ -112,6 +108,7 @@ Future<void> resetAllSettings(BuildContext context) async {
         'Every setting goes back to its default. '
         'Your downloads and categories stay as they are.',
     confirmLabel: 'Reset all',
+    destructive: true,
     cancelLabel: 'Cancel',
   );
   if (!yes) return;
@@ -152,7 +149,6 @@ Future<void> _showText(
         actions: [
           HaulButton(
             label: 'Close',
-            kind: HaulButtonKind.primary,
             autofocus: true,
             onPressed: () => Navigator.of(ctx).pop(),
           ),

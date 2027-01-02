@@ -93,7 +93,7 @@ class _SystemProxyLine extends StatelessWidget {
     final theme = HaulTheme.of(context);
     final resolver = context.read<AppDependencies>().systemProxy;
     return SettingsRow(
-      label: 'Your Mac\'s proxy',
+      label: 'Your ${PlatformNames.computer}\'s proxy',
       control: FutureBuilder<ProxyConfig?>(
         future: resolver?.resolve(),
         builder: (context, snap) => Text(
@@ -213,7 +213,7 @@ class _ManualProxyState extends State<_ManualProxy> {
           label: 'Password',
           help: _hasPassword == true
               ? 'A password is saved in ${PlatformNames.credentialStore}. '
-                    'Type to replace it, or clear the box and type nothing to keep it.'
+                    'Type to replace it. Clearing what you typed removes it.'
               : 'Saved in ${PlatformNames.credentialStore}, never shown.',
           control: SizedBox(
             width: 260,
@@ -258,7 +258,7 @@ class _TestProxyState extends State<_TestProxy> {
     if (proxy == null) {
       result = ProxyTestResult.failed(
         mode == ProxyMode.system
-            ? 'Your Mac has no proxy set'
+            ? 'Your ${PlatformNames.computer} has no proxy set'
             : 'Enter a host and a port first',
       );
     } else {

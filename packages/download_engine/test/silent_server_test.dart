@@ -42,14 +42,17 @@ void main() {
         ),
       );
 
-  test('pausing a download that is still connecting stops it at once', () async {
-    final t = task();
-    final run = t.run();
-    await Future<void>.delayed(const Duration(milliseconds: 300));
-    await t.pause().timeout(const Duration(seconds: 3));
-    final result = await run.timeout(const Duration(seconds: 3));
-    expect(result.status, DownloadStatus.paused);
-  });
+  test(
+    'pausing a download that is still connecting stops it at once',
+    () async {
+      final t = task();
+      final run = t.run();
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+      await t.pause().timeout(const Duration(seconds: 3));
+      final result = await run.timeout(const Duration(seconds: 3));
+      expect(result.status, DownloadStatus.paused);
+    },
+  );
 
   test('a server that never answers fails after the timeout', () async {
     final t = task(stall: const Duration(milliseconds: 300));

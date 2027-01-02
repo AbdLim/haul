@@ -10,8 +10,8 @@ import 'add_download_cubit.dart';
 import 'add_download_dialog.dart';
 import 'browser_handoff.dart';
 
-/// Opens the Add URL dialog whenever the shell asks for it, from the menu,
-/// Command-N, the Add URL button, Command-V or a dropped link.
+/// Opens the Add download dialog whenever the shell asks for it, from the menu,
+/// Command-N, the Add download button, Command-V or a dropped link.
 class AddDownloadHost extends StatelessWidget {
   const AddDownloadHost({
     required this.deps,

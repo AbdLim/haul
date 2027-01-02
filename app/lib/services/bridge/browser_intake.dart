@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math';
 
 import 'package:download_engine/download_engine.dart';
 
@@ -19,18 +18,12 @@ class BrowserIntake implements BridgeBackend {
     required this.categories,
     required this.settings,
     required this.siteRules,
-    String Function()? newId,
-  }) : _newId = newId ?? _randomId;
+  });
 
   final DownloadsRepository downloads;
   final CategoriesRepository categories;
   final SettingsRepository settings;
   final SiteRulesRepository siteRules;
-  final String Function() _newId;
-
-  static final _rng = Random();
-  static String _randomId() =>
-      '${DateTime.now().microsecondsSinceEpoch}-${_rng.nextInt(1 << 32).toRadixString(36)}';
 
   /// Called instead of adding at once when "Start browser downloads at once"
   /// is off, so the person can look at it first. Without it, downloads are
@@ -42,7 +35,7 @@ class BrowserIntake implements BridgeBackend {
 
   @override
   Future<String> accept(BridgePayload payload) async {
-    final id = _newId();
+    final id = newDownloadId();
     final ask = onAsk;
     if (ask == null || settings.get(Keys.autoStartBrowserDownloads)) {
       await add(id, payload);

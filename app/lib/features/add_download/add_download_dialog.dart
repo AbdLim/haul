@@ -8,7 +8,7 @@ import '../../app/theme/haul_theme.dart';
 import '../../data/categories_repository.dart';
 import 'add_download_cubit.dart';
 
-/// The Add URL dialog: the link, a probe of what it points at, the file name,
+/// The Add download dialog: the link, a probe of what it points at, the file name,
 /// the category and folder, and how many connections to use.
 class AddDownloadDialog extends StatefulWidget {
   const AddDownloadDialog({
@@ -74,7 +74,7 @@ class _AddDownloadDialogState extends State<AddDownloadDialog> {
       builder: (context, s) {
         final duplicate = s.duplicate;
         return HaulDialog(
-          title: 'Add a download',
+          title: 'Add download',
           width: 520,
           actions: [
             HaulButton(
@@ -93,7 +93,7 @@ class _AddDownloadDialogState extends State<AddDownloadDialog> {
               ),
             ] else
               HaulButton(
-                label: 'Start',
+                label: 'Download',
                 kind: HaulButtonKind.primary,
                 onPressed: _start,
               ),
@@ -105,11 +105,11 @@ class _AddDownloadDialogState extends State<AddDownloadDialog> {
               if (cubit.handoff != null) ...[
                 Text(
                   'Sent by ${cubit.handoff!.browserName}',
-                  style: theme.text.caption.copyWith(color: c.accent),
+                  style: theme.text.caption,
                 ),
                 const SizedBox(height: HaulSpace.s),
               ],
-              _Label('Link', theme),
+              const FieldLabel('Link'),
               HaulTextField(
                 controller: _url,
                 autofocus: true,
@@ -123,7 +123,7 @@ class _AddDownloadDialogState extends State<AddDownloadDialog> {
               _Below(text: s.urlError, color: c.danger, theme: theme),
               if (s.urlError == null) _Detected(state: s),
               const SizedBox(height: HaulSpace.m),
-              _Label('File name', theme),
+              const FieldLabel('File name'),
               HaulTextField(
                 controller: _name,
                 hint: cubit.effectiveName.isEmpty
@@ -141,7 +141,7 @@ class _AddDownloadDialogState extends State<AddDownloadDialog> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _Label('Category', theme),
+                        const FieldLabel('Category'),
                         HaulDropdown<int>(
                           width: 240,
                           value: s.categoryId,
@@ -158,7 +158,7 @@ class _AddDownloadDialogState extends State<AddDownloadDialog> {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _Label('Connections', theme),
+                      const FieldLabel('Connections'),
                       HaulDropdown<int>(
                         width: 120,
                         value: s.connections,
@@ -173,7 +173,7 @@ class _AddDownloadDialogState extends State<AddDownloadDialog> {
                 ],
               ),
               const SizedBox(height: HaulSpace.m),
-              _Label('Save to', theme),
+              const FieldLabel('Save to'),
               Row(
                 children: [
                   Expanded(
@@ -202,22 +202,6 @@ class _AddDownloadDialogState extends State<AddDownloadDialog> {
       },
     );
   }
-}
-
-/// A long folder path cut from the left, so the end, which says most, stays.
-String shortenPath(String path, {int max = 52}) =>
-    path.length <= max ? path : '…${path.substring(path.length - (max - 1))}';
-
-class _Label extends StatelessWidget {
-  const _Label(this.text, this.theme);
-  final String text;
-  final HaulTheme theme;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 6),
-    child: Text(text, style: theme.text.caption),
-  );
 }
 
 class _Below extends StatelessWidget {
@@ -263,9 +247,9 @@ class _Detected extends StatelessWidget {
             : formatBytes(info.size!);
         final resume = info.supportsRanges
             ? ''
-            : ' · cannot be resumed once paused';
+            : '. Pausing it means starting over.';
         return _Below(
-          text: '${info.fileName} · $size$resume',
+          text: '${info.fileName}, $size$resume',
           color: c.textSecondary,
           theme: theme,
         );
@@ -294,7 +278,8 @@ class _DuplicateNotice extends StatelessWidget {
             const SizedBox(width: HaulSpace.s),
             Expanded(
               child: Text(
-                'This link is already in your list.',
+                'This link is already in your list. Resume that download, '
+                'or add this one as a copy.',
                 style: theme.text.body,
               ),
             ),
