@@ -345,7 +345,11 @@ class _Row extends StatelessWidget {
                 SizedBox(
                   width: 18,
                   child: item.checked
-                      ? HaulIcon(HaulIcons.check, size: 14, color: c.accentText)
+                      ? HaulIcon(
+                          HaulIcons.check,
+                          size: 14,
+                          color: c.textPrimary,
+                        )
                       : item.icon == null
                       ? null
                       : HaulIcon(item.icon!, size: 14, color: fg),

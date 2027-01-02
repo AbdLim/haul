@@ -54,7 +54,6 @@ class Sidebar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = HaulTheme.of(context);
-    final c = theme.colors;
     final shell = context.watch<ShellCubit>();
     final downloads = context.watch<DownloadsCubit>().state;
     final browser = context.watch<BrowserStatusCubit>().state;
@@ -93,7 +92,7 @@ class Sidebar extends StatelessWidget {
                     opacity: inSettings ? 0 : 1,
                     child: DecoratedBox(
                       decoration: BoxDecoration(
-                        color: c.accent.withAlpha(0x26),
+                        color: theme.selection,
                         borderRadius: BorderRadius.circular(HaulRadii.control),
                       ),
                     ),
@@ -120,13 +119,7 @@ class Sidebar extends StatelessWidget {
                         alignment: Alignment.bottomLeft,
                         child: Padding(
                           padding: const EdgeInsets.fromLTRB(10, 0, 0, 6),
-                          child: Text(
-                            'CATEGORIES',
-                            style: theme.text.caption.copyWith(
-                              letterSpacing: 0.6,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
+                          child: Text('Categories', style: theme.text.caption),
                         ),
                       ),
                     ),
@@ -216,45 +209,16 @@ class _SettingsButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = HaulTheme.of(context);
-    final c = theme.colors;
-    return HaulPressable(
-      onPressed: onPressed,
-      semanticLabel: 'Settings',
-      scale: false,
-      builder: (context, s) {
-        final fg = selected
-            ? c.accentText
-            : (s.hovered ? c.textPrimary : c.textSecondary);
-        return FadeBox(
-          color: selected
-              ? c.accent.withAlpha(0x26)
-              : (s.hovered ? theme.hoverFill : const Color(0x00000000)),
-          radius: HaulRadii.control,
-          height: SidebarItem.height,
-          padding: const EdgeInsets.symmetric(horizontal: 10),
-          child: Row(
-            children: [
-              HaulIcon(HaulIcons.gear, size: 16, color: fg),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  'Settings',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.text.body.copyWith(
-                    color: fg,
-                    fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                  ),
-                ),
-              ),
-              Text(
-                '${PlatformNames.commandSymbol},',
-                style: theme.text.caption,
-              ),
-            ],
-          ),
-        );
-      },
+    return FadeBox(
+      color: selected ? theme.selection : theme.selection.withAlpha(0),
+      radius: HaulRadii.control,
+      child: SidebarItem(
+        icon: HaulIcons.gear,
+        label: 'Settings',
+        shortcut: '${PlatformNames.commandSymbol},',
+        selected: selected,
+        onPressed: onPressed,
+      ),
     );
   }
 }

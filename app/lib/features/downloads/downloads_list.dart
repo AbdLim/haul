@@ -65,12 +65,6 @@ class _DownloadsListState extends State<DownloadsList> {
     _focus.requestFocus();
   }
 
-  /// The hover button: pause what is running or waiting, resume the rest.
-  void _toggle(StoredDownload d) {
-    final underway = d.snapshot.status.isUnderway;
-    runRowAction(context, underway ? RowAction.pause : RowAction.resume, [d]);
-  }
-
   /// Space: pause what runs, or resume what is paused.
   void _space() {
     final selected = _selected();
@@ -112,7 +106,6 @@ class _DownloadsListState extends State<DownloadsList> {
           icon: iconById[d.categoryId] ?? Sidebar.iconForCategory(''),
           selected: shell.selection.contains(d.id),
           onPressed: () => _click(visible, d.id),
-          onTogglePause: () => _toggle(d),
           onMenuOpen: () => _selectForMenu(d.id),
           menuBuilder: (_) => buildRowMenu(
             _selected(),

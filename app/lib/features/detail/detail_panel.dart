@@ -189,14 +189,14 @@ class _DetailPanelState extends State<DetailPanel> {
                       style: theme.text.numericSecondary,
                     ),
                     const SizedBox(height: HaulSpace.m),
-                    const FieldLabel('Segments'),
+                    const FieldLabel('Parts'),
                     if (segments.isEmpty)
                       Text('Not started yet', style: theme.text.secondary)
                     else ...[
                       SegmentMap(segments: segments),
                       const SizedBox(height: 6),
                       Text(
-                        '${segments.length} ${segments.length == 1 ? 'connection' : 'connections'} · ${segments.where((s) => s.isComplete).length} done',
+                        '${segments.where((s) => s.isComplete).length} of ${segments.length} finished',
                         style: theme.text.caption,
                       ),
                     ],
@@ -208,7 +208,6 @@ class _DetailPanelState extends State<DetailPanel> {
                         _ConnectionRow(
                           number: i + 1,
                           speed: _speeds.speedOf(connections[i].id),
-                          segment: connections[i],
                         ),
                     ],
                     const SizedBox(height: HaulSpace.m),
@@ -278,15 +277,10 @@ class _Header extends StatelessWidget {
 }
 
 class _ConnectionRow extends StatelessWidget {
-  const _ConnectionRow({
-    required this.number,
-    required this.speed,
-    required this.segment,
-  });
+  const _ConnectionRow({required this.number, required this.speed});
 
   final int number;
   final double speed;
-  final Segment segment;
 
   @override
   Widget build(BuildContext context) {

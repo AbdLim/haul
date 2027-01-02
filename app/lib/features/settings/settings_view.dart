@@ -184,7 +184,7 @@ class _PaneList extends StatelessWidget {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(HaulRadii.control),
                     color: p == selected
-                        ? theme.colors.accent.withAlpha(0x22)
+                        ? theme.selection
                         : (state.hovered ? theme.hoverFill : null),
                   ),
                   child: Text(

@@ -10,10 +10,11 @@ abstract final class HaulRadii {
   static const dialog = 14.0;
 }
 
-/// An 8-point grid, with a half step for tight spots.
+/// An 8-point grid, with half steps for tight spots.
 abstract final class HaulSpace {
   static const half = 4.0;
   static const s = 8.0;
+  static const sm = 12.0;
   static const m = 16.0;
   static const l = 24.0;
   static const xl = 32.0;
@@ -99,7 +100,10 @@ class HaulTheme {
 
   /// A faint wash for a hovered row inside a floating panel, where the
   /// surface colour is already the lightest one.
-  Color get hoverFill => colors.textPrimary.withAlpha(0x14);
+  Color get hoverFill => colors.textPrimary.withAlpha(0x0D);
+
+  /// What is chosen: a row, a filter, a settings pane.
+  Color get selection => colors.textPrimary.withAlpha(isDark ? 0x1A : 0x14);
 
   /// Soft shadow under floating panels such as menus and dialogs.
   Color get shadow => Color(isDark ? 0x66000000 : 0x24000000);

@@ -39,11 +39,7 @@ class HaulToggle extends StatelessWidget {
         focusRingRadius: _height / 2,
         scale: false,
         builder: (context, s) {
-          final track = value
-              ? (s.hovered
-                    ? Color.lerp(c.accent, c.textPrimary, 0.12)!
-                    : c.accent)
-              : (s.hovered ? c.borderSubtle : c.progressTrack);
+          final track = value ? c.textPrimary : c.progressTrack;
           return Opacity(
             opacity: s.enabled ? 1 : 0.4,
             child: FadeBox(

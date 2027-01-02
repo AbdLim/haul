@@ -3,15 +3,12 @@ import 'package:flutter/widgets.dart';
 import '../motion/motion.dart';
 import '../theme/haul_theme.dart';
 
-enum HaulProgressTone { accent, success, danger, neutral }
-
 /// A slim progress bar. It eases to each new value over 250 ms, and while
 /// [active] a slow sheen travels along the fill. With a null [value] it shows
 /// an indeterminate sweep instead.
 class HaulProgressBar extends StatefulWidget {
   const HaulProgressBar({
     required this.value,
-    this.tone = HaulProgressTone.accent,
     this.active = false,
     this.height = 3,
     super.key,
@@ -19,9 +16,8 @@ class HaulProgressBar extends StatefulWidget {
 
   /// 0 to 1, or null when the total is unknown.
   final double? value;
-  final HaulProgressTone tone;
 
-  /// Whether the transfer is running: turns the sheen on.
+  /// Whether the transfer is running: in the accent colour, with the sheen.
   final bool active;
   final double height;
 
@@ -69,12 +65,7 @@ class _HaulProgressBarState extends State<HaulProgressBar>
   Widget build(BuildContext context) {
     final theme = HaulTheme.of(context);
     final c = theme.colors;
-    final fill = switch (widget.tone) {
-      HaulProgressTone.accent => c.accent,
-      HaulProgressTone.success => c.success,
-      HaulProgressTone.danger => c.danger,
-      HaulProgressTone.neutral => c.textSecondary,
-    };
+    final fill = _animating ? c.accent : c.textSecondary;
     final value = widget.value;
 
     // Its own layer: the sheen repaints every frame, and must not drag the
@@ -85,6 +76,7 @@ class _HaulProgressBarState extends State<HaulProgressBar>
         child: ClipRRect(
           borderRadius: BorderRadius.circular(widget.height),
           child: SizedBox(
+            width: double.infinity,
             height: widget.height,
             child: LayoutBuilder(
               builder: (context, box) {

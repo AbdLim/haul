@@ -39,8 +39,6 @@ class HaulSlider extends StatefulWidget {
 
 class _HaulSliderState extends State<HaulSlider> {
   static const _thumb = 16.0;
-  bool _hovered = false;
-  bool _dragging = false;
   bool _focused = false;
 
   bool get _enabled => widget.onChanged != null;
@@ -80,7 +78,6 @@ class _HaulSliderState extends State<HaulSlider> {
       child: FocusableActionDetector(
         enabled: _enabled,
         mouseCursor: SystemMouseCursors.basic,
-        onShowHoverHighlight: (v) => setState(() => _hovered = v),
         onShowFocusHighlight: (v) => setState(() => _focused = v),
         shortcuts: const {
           SingleActivator(LogicalKeyboardKey.arrowLeft): _StepIntent(-1),
@@ -112,7 +109,6 @@ class _HaulSliderState extends State<HaulSlider> {
                     : null,
                 onHorizontalDragStart: _enabled
                     ? (d) {
-                        setState(() => _dragging = true);
                         _setFromX(d.localPosition.dx, width);
                       }
                     : null,
@@ -121,7 +117,6 @@ class _HaulSliderState extends State<HaulSlider> {
                     : null,
                 onHorizontalDragEnd: _enabled
                     ? (_) {
-                        setState(() => _dragging = false);
                         widget.onChangeEnd?.call(widget.value);
                       }
                     : null,
@@ -147,7 +142,7 @@ class _HaulSliderState extends State<HaulSlider> {
                           height: 4,
                           width: _fraction * (width - _thumb),
                           decoration: BoxDecoration(
-                            color: c.accent,
+                            color: c.textPrimary,
                             borderRadius: BorderRadius.circular(2),
                           ),
                         ),
@@ -159,9 +154,7 @@ class _HaulSliderState extends State<HaulSlider> {
                           width: _thumb,
                           height: _thumb,
                           decoration: BoxDecoration(
-                            color: _dragging || _hovered
-                                ? c.accentText
-                                : c.accent,
+                            color: c.textPrimary,
                             shape: BoxShape.circle,
                             border: _focused
                                 ? Border.all(color: c.textPrimary, width: 2)

@@ -83,7 +83,7 @@ void main() {
           eta: const Duration(seconds: 62),
         ),
       );
-      expect(text, '25.0 MB of 100 MB · 4.20 MB/s · 1m 02s left');
+      expect(text, '25.0 MB of 100 MB, 1m 02s left');
     });
 
     test('live bytes win over the last stored ones while running', () {
@@ -106,13 +106,13 @@ void main() {
         snap(DownloadStatus.downloading, total: null, done: 3 * mib),
         live(speed: mib.toDouble(), done: 3 * mib, total: null),
       );
-      expect(text, '3.00 MB · 1.00 MB/s');
+      expect(text, '3.00 MB');
     });
 
     test('paused shows how far it got', () {
       expect(
         rowSubtitle(snap(DownloadStatus.paused, done: 30 * mib), null),
-        'Paused · 30.0 MB of 100 MB',
+        'Paused, 30.0 MB of 100 MB',
       );
     });
 
@@ -122,14 +122,14 @@ void main() {
           snap(DownloadStatus.paused, done: 30 * mib, resumable: false),
           null,
         ),
-        'Paused · will start over when resumed',
+        'Paused, will start over when resumed',
       );
     });
 
     test('completed shows the size', () {
       expect(
         rowSubtitle(snap(DownloadStatus.completed, done: 100 * mib), null),
-        'Completed · 100 MB',
+        '100 MB',
       );
       expect(
         rowSubtitle(snap(DownloadStatus.completed, total: null), null),
@@ -154,7 +154,7 @@ void main() {
     test('an expired link says how to fix it', () {
       expect(
         rowSubtitle(snap(DownloadStatus.needsRefresh), null),
-        'Link expired · needs a fresh link',
+        'The link has expired. Add a new one to carry on.',
       );
     });
 
@@ -165,7 +165,7 @@ void main() {
     });
   });
 
-  group('rowProgress and tone', () {
+  group('progress', () {
     test('is the share done, clamped, null without a size', () {
       expect(
         rowProgress(snap(DownloadStatus.paused, done: 25 * mib), null),
@@ -189,13 +189,19 @@ void main() {
       );
     });
 
-    test('each state has a colour', () {
-      expect(rowTone(DownloadStatus.downloading), isNotNull);
-      expect(rowTone(DownloadStatus.completed).name, 'success');
-      expect(rowTone(DownloadStatus.failed).name, 'danger');
-      expect(rowTone(DownloadStatus.needsRefresh).name, 'danger');
-      expect(rowTone(DownloadStatus.paused).name, 'neutral');
-      expect(rowTone(DownloadStatus.downloading).name, 'accent');
+    test('there is a bar only when there is progress to draw', () {
+      expect(showsBar(snap(DownloadStatus.probing)), isTrue);
+      expect(showsBar(snap(DownloadStatus.downloading)), isTrue);
+      expect(showsBar(snap(DownloadStatus.queued)), isFalse);
+      expect(showsBar(snap(DownloadStatus.completed, done: 1)), isFalse);
+      for (final s in [
+        DownloadStatus.paused,
+        DownloadStatus.failed,
+        DownloadStatus.needsRefresh,
+      ]) {
+        expect(showsBar(snap(s)), isFalse, reason: s.name);
+        expect(showsBar(snap(s, done: mib)), isTrue, reason: s.name);
+      }
     });
   });
 

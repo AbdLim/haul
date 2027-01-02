@@ -75,7 +75,7 @@ class _SpeedReadout extends StatelessWidget {
         }
         final eta = s.eta;
         final detail = StringBuffer('${s.activeCount} active');
-        if (eta != null) detail.write(' · ${formatEta(eta)} left');
+        if (eta != null) detail.write(', ${formatEta(eta)} left');
         return Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,

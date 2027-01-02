@@ -105,7 +105,7 @@ class _HaulTextFieldState extends State<HaulTextField>
     final border = widget.invalid
         ? c.danger
         : focused
-        ? c.accent
+        ? c.textSecondary
         : (_hovered ? c.textSecondary.withAlpha(0x80) : c.borderSubtle);
 
     final field = _gestures.buildGestureDetector(
@@ -115,7 +115,7 @@ class _HaulTextFieldState extends State<HaulTextField>
         controller: _controller,
         focusNode: _focus,
         style: theme.text.body,
-        cursorColor: c.accentText,
+        cursorColor: c.textPrimary,
         backgroundCursorColor: c.borderSubtle,
         selectionColor: c.accent.withAlpha(0x59),
         cursorWidth: 1.5,

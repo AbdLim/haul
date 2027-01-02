@@ -217,11 +217,7 @@ class _GalleryPanelState extends State<GalleryPanel> {
                   children: [
                     HaulProgressBar(value: 0.4),
                     SizedBox(height: HaulSpace.s),
-                    HaulProgressBar(value: 1, tone: HaulProgressTone.success),
-                    SizedBox(height: HaulSpace.s),
-                    HaulProgressBar(value: 0.7, tone: HaulProgressTone.danger),
-                    SizedBox(height: HaulSpace.s),
-                    HaulProgressBar(value: 0.2, tone: HaulProgressTone.neutral),
+                    HaulProgressBar(value: 0.7, active: true),
                   ],
                 ),
               ),

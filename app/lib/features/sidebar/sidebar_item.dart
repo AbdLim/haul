@@ -5,15 +5,16 @@ import '../../app/motion/animated_number.dart';
 import '../../app/motion/motion.dart';
 import '../../app/theme/haul_theme.dart';
 
-/// One filter row: an icon, a name, and a count. It owns no highlight; the
+/// One row: an icon, a name, and a count or a shortcut. It owns no highlight; the
 /// sidebar slides one highlight shape behind all the rows.
 class SidebarItem extends StatelessWidget {
   const SidebarItem({
     required this.icon,
     required this.label,
-    required this.count,
     required this.selected,
     required this.onPressed,
+    this.count,
+    this.shortcut,
     super.key,
   });
 
@@ -21,22 +22,22 @@ class SidebarItem extends StatelessWidget {
 
   final IconData icon;
   final String label;
-  final int count;
+  final int? count;
+  final String? shortcut;
   final bool selected;
   final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
     final theme = HaulTheme.of(context);
+    final count = this.count;
     final c = theme.colors;
     return HaulPressable(
       onPressed: onPressed,
-      semanticLabel: '$label, $count',
+      semanticLabel: count == null ? label : '$label, $count',
       scale: false,
       builder: (context, s) {
-        final fg = selected
-            ? c.accentText
-            : (s.hovered ? c.textPrimary : c.textSecondary);
+        final fg = selected || s.hovered ? c.textPrimary : c.textSecondary;
         return SizedBox(
           height: height,
           child: AnimatedContainer(
@@ -67,13 +68,14 @@ class SidebarItem extends StatelessWidget {
                     ),
                   ),
                 ),
-                AnimatedNumber(
-                  value: count.toDouble(),
-                  format: (v) => v.round().toString(),
-                  style: theme.text.numericSecondary.copyWith(
-                    color: selected ? c.accentText : c.textSecondary,
+                if (shortcut != null)
+                  Text(shortcut!, style: theme.text.caption),
+                if (count != null)
+                  AnimatedNumber(
+                    value: count.toDouble(),
+                    format: (v) => v.round().toString(),
+                    style: theme.text.numericSecondary.copyWith(color: fg),
                   ),
-                ),
               ],
             ),
           ),

@@ -105,7 +105,7 @@ class _HaulPressableState extends State<HaulPressable> {
       content = _FocusRing(
         visible: state.focused,
         radius: widget.focusRingRadius,
-        color: theme.colors.accent,
+        color: theme.colors.textPrimary,
         child: content,
       );
     }
@@ -147,7 +147,7 @@ class _HaulPressableState extends State<HaulPressable> {
   }
 }
 
-/// A 2-point accent ring just outside the control, for keyboard focus.
+/// A 2-point ring just outside the control, for keyboard focus.
 class _FocusRing extends StatelessWidget {
   const _FocusRing({
     required this.visible,

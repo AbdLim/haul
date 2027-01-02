@@ -147,8 +147,8 @@ class HaulIconButton extends StatelessWidget {
           opacity: s.enabled ? 1 : 0.4,
           child: FadeBox(
             color: s.hovered || s.pressed
-                ? c.bgSurface
-                : c.bgSurface.withAlpha(0),
+                ? theme.hoverFill
+                : theme.hoverFill.withAlpha(0),
             radius: HaulRadii.control,
             width: size,
             height: size,

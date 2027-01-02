@@ -15,16 +15,14 @@ import 'row_action_runner.dart';
 import 'row_actions.dart';
 import 'row_text.dart';
 
-/// One download in the list: a file-type tile, the name, a line of sizes and
-/// speed or the state in words, and a slim progress bar along the bottom
-/// edge. A pause or resume button appears on hover.
+/// One download in the list: an icon, the name over a line of details, a bar
+/// while there is progress to show, and what can be done with it.
 class DownloadRow extends StatefulWidget {
   const DownloadRow({
     required this.download,
     required this.icon,
     required this.selected,
     required this.onPressed,
-    this.onTogglePause,
     this.menuBuilder,
     this.onMenuOpen,
     super.key,
@@ -32,13 +30,10 @@ class DownloadRow extends StatefulWidget {
 
   final StoredDownload download;
 
-  /// The tile's icon, from the download's category.
+  /// From the download's category.
   final IconData icon;
   final bool selected;
   final VoidCallback onPressed;
-
-  /// Pause or resume, whichever fits the state. Null hides the button.
-  final VoidCallback? onTogglePause;
 
   /// Items for the right-click menu. Null means no menu.
   final List<HaulMenuEntry> Function(BuildContext context)? menuBuilder;
@@ -72,8 +67,6 @@ class _DownloadRowState extends State<DownloadRow> {
   Widget build(BuildContext context) {
     final theme = HaulTheme.of(context);
     final c = theme.colors;
-    final snap = widget.download.snapshot;
-
     Widget row = MouseRegion(
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
@@ -98,45 +91,23 @@ class _DownloadRowState extends State<DownloadRow> {
             ),
             decoration: BoxDecoration(
               color: widget.selected
-                  ? c.accent.withAlpha(0x22)
+                  ? theme.selection
                   : (_hovered ? c.bgSurface : c.bgSurface.withAlpha(0)),
               borderRadius: BorderRadius.circular(HaulRadii.row),
-              border: Border.all(
-                color: widget.selected
-                    ? c.accent.withAlpha(0x66)
-                    : c.bgSurface.withAlpha(0),
-              ),
             ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(HaulRadii.row),
-              child: Stack(
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    child: Row(
-                      children: [
-                        _Tile(icon: widget.icon),
-                        const SizedBox(width: 12),
-                        Expanded(child: _Texts(download: widget.download)),
-                        const SizedBox(width: 8),
-                        _Trailing(
-                          download: widget.download,
-                          status: snap.status,
-                          hovered: _hovered,
-                          justCompleted: _justCompleted,
-                          onTogglePause: widget.onTogglePause,
-                        ),
-                      ],
-                    ),
-                  ),
-                  Positioned(
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    child: _Bar(download: widget.download),
-                  ),
-                ],
-              ),
+            padding: const EdgeInsets.symmetric(horizontal: HaulSpace.sm),
+            child: Row(
+              children: [
+                HaulIcon(widget.icon, size: 20, color: c.textSecondary),
+                const SizedBox(width: HaulSpace.sm),
+                Expanded(child: _Details(download: widget.download)),
+                const SizedBox(width: HaulSpace.m),
+                _Trailing(
+                  download: widget.download,
+                  hovered: _hovered,
+                  justCompleted: _justCompleted,
+                ),
+              ],
             ),
           ),
         ),
@@ -154,43 +125,23 @@ class _DownloadRowState extends State<DownloadRow> {
   }
 }
 
-class _Tile extends StatelessWidget {
-  const _Tile({required this.icon});
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = HaulTheme.of(context).colors;
-    return Container(
-      width: 40,
-      height: 40,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: c.bgWindow,
-        borderRadius: BorderRadius.circular(HaulRadii.control),
-        border: Border.all(color: c.borderSubtle),
-      ),
-      child: HaulIcon(icon, size: 20, color: c.textSecondary),
-    );
-  }
-}
-
-/// The name and the second line. Only this part listens to live progress, so
-/// a running download redraws two lines of text and a bar, not the list.
-class _Texts extends StatelessWidget {
-  const _Texts({required this.download});
+/// The name, the line under it, the speed and the bar. Only this part listens
+/// to live progress, so a running download never redraws the list.
+class _Details extends StatelessWidget {
+  const _Details({required this.download});
   final StoredDownload download;
 
   @override
   Widget build(BuildContext context) {
     final theme = HaulTheme.of(context);
     final snap = download.snapshot;
+    final stopped =
+        snap.status == DownloadStatus.failed ||
+        snap.status == DownloadStatus.needsRefresh;
     return BlocSelector<LiveCubit, Map<String, ProgressEvent>, ProgressEvent?>(
       selector: (live) => live[download.id],
       builder: (context, live) {
-        final failed =
-            snap.status == DownloadStatus.failed ||
-            snap.status == DownloadStatus.needsRefresh;
+        final speed = rowSpeed(snap, live);
         return Column(
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -202,16 +153,30 @@ class _Texts extends StatelessWidget {
               style: theme.text.bodyStrong,
             ),
             const SizedBox(height: 2),
-            Text(
-              rowSubtitle(snap, live),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: failed
-                  ? theme.text.numericSecondary.copyWith(
-                      color: theme.colors.danger,
-                    )
-                  : theme.text.numericSecondary,
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    rowSubtitle(snap, live),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.text.numericSecondary.copyWith(
+                      color: stopped ? theme.colors.danger : null,
+                    ),
+                  ),
+                ),
+                if (speed != null) Text(speed, style: theme.text.numeric),
+              ],
             ),
+            if (showsBar(snap)) ...[
+              const SizedBox(height: 6),
+              HaulProgressBar(
+                value: snap.status == DownloadStatus.probing
+                    ? null
+                    : rowProgress(snap, live),
+                active: snap.status == DownloadStatus.downloading,
+              ),
+            ],
           ],
         );
       },
@@ -219,81 +184,64 @@ class _Texts extends StatelessWidget {
   }
 }
 
-class _Bar extends StatelessWidget {
-  const _Bar({required this.download});
-  final StoredDownload download;
-
-  @override
-  Widget build(BuildContext context) {
-    final snap = download.snapshot;
-    return BlocSelector<LiveCubit, Map<String, ProgressEvent>, ProgressEvent?>(
-      selector: (live) => live[download.id],
-      builder: (context, live) => HaulProgressBar(
-        value: snap.status == DownloadStatus.probing
-            ? null
-            : rowProgress(snap, live),
-        tone: rowTone(snap.status),
-        active: snap.status == DownloadStatus.downloading,
-        height: 3,
-      ),
-    );
-  }
-}
-
+/// The buttons, always in view while a download is unfinished. A finished one
+/// shows a tick, and the way to its file on hover.
 class _Trailing extends StatelessWidget {
   const _Trailing({
     required this.download,
-    required this.status,
     required this.hovered,
     required this.justCompleted,
-    required this.onTogglePause,
   });
 
   final StoredDownload download;
-  final DownloadStatus status;
   final bool hovered;
   final bool justCompleted;
-  final VoidCallback? onTogglePause;
 
   @override
   Widget build(BuildContext context) {
     final c = HaulTheme.of(context).colors;
+    final status = download.snapshot.status;
+
+    void run(RowAction a) => runRowAction(context, a, [download]);
+    Widget icon(RowAction a) => HaulIconButton(
+      icon: rowActionIcon(a),
+      tooltip: rowActionLabel(a).replaceAll('…', ''),
+      onPressed: () => run(a),
+    );
+    Widget labelled(RowAction a, String label) => HaulButton(
+      icon: rowActionIcon(a),
+      label: label,
+      onPressed: () => run(a),
+    );
+
     if (status == DownloadStatus.completed) {
-      return CompletionCheck(color: c.success, animate: justCompleted);
-    }
-    // A failed row always has its way out in view, not behind a hover.
-    if (status == DownloadStatus.failed) {
-      return HaulButton(
-        label: 'Retry',
-        icon: HaulIcons.retry,
-        onPressed: () => runRowAction(context, RowAction.retry, [download]),
-      );
-    }
-    if (status == DownloadStatus.needsRefresh) {
-      return HaulButton(
-        label: 'New link',
-        icon: HaulIcons.link,
-        onPressed: () =>
-            runRowAction(context, RowAction.refreshLink, [download]),
-      );
-    }
-    final running = status.isUnderway;
-    final canToggle =
-        onTogglePause != null &&
-        status != DownloadStatus.needsRefresh &&
-        status != DownloadStatus.completed;
-    if (!canToggle) return const SizedBox(width: haulControlHeight);
-    return AnimatedOpacity(
-      duration: Motion.of(context, Motion.hover),
-      opacity: hovered ? 1 : 0,
-      child: IgnorePointer(
-        ignoring: !hovered,
-        child: HaulIconButton(
-          icon: running ? HaulIcons.pause : HaulIcons.play,
-          tooltip: running ? 'Pause' : 'Resume',
-          onPressed: onTogglePause,
+      if (hovered) return icon(RowAction.showInFinder);
+      return SizedBox.square(
+        dimension: haulControlHeight,
+        child: Center(
+          child: CompletionCheck(
+            color: justCompleted ? c.success : c.textSecondary,
+            animate: justCompleted,
+            size: 14,
+          ),
         ),
-      ),
+      );
+    }
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        switch (status) {
+          DownloadStatus.failed => labelled(RowAction.retry, 'Retry'),
+          DownloadStatus.needsRefresh => labelled(
+            RowAction.refreshLink,
+            'New link',
+          ),
+          DownloadStatus.paused => icon(RowAction.resume),
+          _ => icon(RowAction.pause),
+        },
+        const SizedBox(width: HaulSpace.half),
+        icon(RowAction.cancel),
+      ],
     );
   }
 }
