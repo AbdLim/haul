@@ -14,6 +14,8 @@ All notable changes are listed here. The format follows
   commands are available under Control.
 
 ### Fixed
+- Starting the browser no longer sends old downloads to Haul again. It also
+  deleted the copies the browser had saved.
 - A second download from the same site no longer sits on "connecting" while
   another one is using every connection.
 - A download that cannot resume and keeps dropping now fails after the usual

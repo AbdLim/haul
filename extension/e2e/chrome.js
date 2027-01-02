@@ -44,8 +44,9 @@ class Cdp {
   on(fn) { this.listeners.push(fn); }
 }
 
-async function launch({ extensionDir, downloadsDir }) {
-  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'haul-chrome-'));
+// Pass the `profile` of an earlier launch, closed with `keepProfile`, to start
+// the same browser again.
+async function launch({ extensionDir, downloadsDir, profile = fs.mkdtempSync(path.join(os.tmpdir(), 'haul-chrome-')) }) {
   const port = 9300 + Math.floor(Math.random() * 500);
   const proc = spawn(CHROME, [
     '--headless=new', `--user-data-dir=${profile}`, `--remote-debugging-port=${port}`,
@@ -103,8 +104,10 @@ async function launch({ extensionDir, downloadsDir }) {
       await until(async () => (await page.eval(`location.href === ${JSON.stringify(url)} && document.readyState === 'complete' && !!document.body && document.body.children.length > 0`)), `the page to load (${await page.eval('location.href + " " + document.readyState')})`);
       return page;
     },
-    close: async () => {
+    close: async ({ keepProfile = false } = {}) => {
+      const exited = new Promise((r) => proc.once('exit', r));
       try { await cdp.send('Browser.close'); } catch (_) { /* already gone */ }
+      if (keepProfile) return exited; // killing it could lose the history
       proc.kill();
       fs.rmSync(profile, { recursive: true, force: true, maxRetries: 3 });
     },

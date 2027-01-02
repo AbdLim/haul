@@ -71,7 +71,7 @@ test('Firefox: a download is taken over and the menu item is made', async () => 
   assert.deepEqual(calls.filter((c) => c[0] === 'menu'), [['menu', 'Download with Haul']]);
   assert.deepEqual(calls.find((c) => c[0] === 'alarm'), ['alarm', 'haul-config', 1]);
 
-  events.onCreated.fire({ id: 7, url: 'https://example.com/a.zip', filename: '' });
+  events.onCreated.fire({ id: 7, url: 'https://example.com/a.zip', filename: '', state: 'in_progress' });
   for (let i = 0; i < 50 && !calls.some((c) => c[0] === 'erase'); i++) await new Promise((r) => setTimeout(r, 50));
   const post = bridge.log.find((e) => e.method === 'POST');
   const body = JSON.parse(post.body);
@@ -87,7 +87,7 @@ test('Firefox: with the app closed the browser keeps the download', async () => 
   const port = bridge.port;
   await bridge.close();
   const { events, calls } = await loadFirefoxBackground({ token: 'secret', port });
-  events.onCreated.fire({ id: 8, url: 'https://example.com/a.zip', filename: '' });
+  events.onCreated.fire({ id: 8, url: 'https://example.com/a.zip', filename: '', state: 'in_progress' });
   await new Promise((r) => setTimeout(r, 800));
   assert.deepEqual(calls.filter((c) => c[0] === 'cancel' || c[0] === 'erase'), []);
 });

@@ -127,5 +127,6 @@ jobs:
         run: |
           node e2e/options.e2e.js
           node e2e/intercept.e2e.js
+          node e2e/restart.e2e.js
           node e2e/linkmenu.e2e.js
           node e2e/package.e2e.js
