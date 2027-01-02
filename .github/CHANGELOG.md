@@ -6,6 +6,8 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+## [1.0.4] - 2027-01-02
+
 ### Added
 - An Opera extension build, compatible with Opera and Opera GX.
 - A Windows app: the same downloads with a tray icon, banners, sounds, launch
