@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:download_engine/download_engine.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:haul/app/integration/power_coordinator.dart';
 import 'package:haul/app/integration/tray_coordinator.dart';
@@ -15,19 +16,31 @@ import 'integration_support.dart';
 void main() {
   group('menu bar menu', () {
     late StubThroughput throughput;
+    late StubDownloads downloads;
+    late StubLive live;
     late FakeTrayHost host;
+    late SettingsRepository settings;
     late TrayCoordinator tray;
     final log = <String>[];
 
     setUp(() async {
       log.clear();
       throughput = StubThroughput();
+      downloads = StubDownloads();
+      live = StubLive();
       host = FakeTrayHost();
+      settings = await memorySettings();
       tray = TrayCoordinator(
         host: host,
         throughput: throughput,
-        settings: await memorySettings(),
+        downloads: downloads,
+        live: live,
+        settings: settings,
         onShow: () => log.add('show'),
+        onShowDownload: (id) => log.add('download $id'),
+        onShowFailed: () => log.add('failed'),
+        onReveal: (path) => log.add('reveal $path'),
+        onSettings: () => log.add('settings'),
         onAdd: () => log.add('add'),
         onPauseAll: () => log.add('pause'),
         onResumeAll: () => log.add('resume'),
@@ -36,21 +49,101 @@ void main() {
     });
     tearDown(() => tray.dispose());
 
-    String label(String id) => host.entries.firstWhere((e) => e.id == id).label;
+    TrayEntry entry(String id) => host.entries.firstWhere((e) => e.id == id);
+    bool has(String id) => host.entries.any((e) => e.id == id);
 
     test('the icon is put in the menu bar with an idle menu', () {
       expect(host.shown, isTrue);
-      expect(label(TrayIds.summary), 'No active downloads');
-      expect(
-        host.entries.firstWhere((e) => e.id == TrayIds.pauseAll).enabled,
-        isFalse,
-      );
+      expect(entry(TrayIds.summary).label, 'Nothing downloading');
+      expect(entry(TrayIds.pauseAll).enabled, isFalse);
+      expect(entry(TrayIds.resumeAll).enabled, isFalse);
+      expect(has(TrayIds.more), isFalse);
+      expect(has(TrayIds.failed), isFalse);
+      expect(has(TrayIds.reveal), isFalse);
     });
 
-    test('it shows how many are running and how fast', () async {
-      throughput.set(active: 2, speed: 3 * 1024 * 1024);
+    test('it names what is running, with progress and time left', () async {
+      downloads.set({
+        'a': DownloadStatus.downloading,
+        'b': DownloadStatus.probing,
+      });
+      live.set('a', done: 34, total: 100, eta: const Duration(seconds: 49));
+      throughput.set(
+        active: 2,
+        speed: 3 * 1024 * 1024,
+        eta: const Duration(seconds: 50),
+      );
       await flush();
-      expect(label(TrayIds.summary), '2 downloading, 3.00 MB/s');
+      expect(
+        entry(TrayIds.summary).label,
+        '2 downloading, 3.00 MB/s, 50s left',
+      );
+      expect(entry(TrayIds.download('a')).label, 'a.zip   34%, 49s left');
+      expect(entry(TrayIds.download('b')).label, 'b.zip   Connecting…');
+      expect(entry(TrayIds.pauseAll).enabled, isTrue);
+    });
+
+    test('a size nobody knows shows what has arrived instead', () async {
+      downloads.set({'a': DownloadStatus.downloading});
+      live.set('a', done: 2048);
+      throughput.set(active: 1);
+      await flush();
+      expect(entry(TrayIds.download('a')).label, 'a.zip   2.00 KB');
+    });
+
+    test('only five are named; the rest and the queue are counted', () async {
+      downloads.set({
+        for (var i = 0; i < 7; i++) 'd$i': DownloadStatus.downloading,
+        'q': DownloadStatus.queued,
+      });
+      throughput.set(active: 7);
+      await flush();
+      expect(has(TrayIds.download('d4')), isTrue);
+      expect(has(TrayIds.download('d5')), isFalse);
+      expect(entry(TrayIds.more).label, '3 more');
+    });
+
+    test('a long name is cut in the middle and keeps its type', () async {
+      final name = 'x' * 80;
+      downloads.set({name: DownloadStatus.probing});
+      throughput.set(active: 1);
+      await flush();
+      final label = entry(TrayIds.download(name)).label;
+      expect(label, contains('…'));
+      expect(label, contains('.zip   Connecting'));
+      expect(label.length, lessThan(60));
+    });
+
+    test('failed and paused downloads can be acted on', () async {
+      downloads.set({
+        'f': DownloadStatus.failed,
+        'r': DownloadStatus.needsRefresh,
+      });
+      throughput.set(active: 0, speed: 1);
+      await flush();
+      expect(entry(TrayIds.failed).label, '2 need attention');
+      expect(entry(TrayIds.resumeAll).enabled, isTrue);
+
+      // An expired link needs a new one: resuming cannot help it.
+      downloads.set({'r': DownloadStatus.needsRefresh});
+      throughput.set(active: 0);
+      await flush();
+      expect(entry(TrayIds.failed).label, '1 needs attention');
+      expect(entry(TrayIds.resumeAll).enabled, isFalse);
+    });
+
+    test('the newest finished file can be shown', () async {
+      downloads.setFinished({
+        'old': DateTime(2027),
+        'new': DateTime(2027, 1, 2),
+        'older': DateTime(2026),
+      });
+      throughput.set(active: 0, speed: 1);
+      await flush();
+      expect(entry(TrayIds.reveal).label, startsWith('Show new.zip in '));
+      host.choose(TrayIds.reveal);
+      await flush();
+      expect(log, ['reveal /d/new.zip']);
     });
 
     test('an unchanged menu is not rewritten', () async {
@@ -68,41 +161,39 @@ void main() {
         TrayIds.add,
         TrayIds.pauseAll,
         TrayIds.resumeAll,
+        TrayIds.settings,
+        TrayIds.failed,
+        TrayIds.download('a'),
         TrayIds.quit,
       ]) {
         host.choose(id);
       }
       await flush();
-      expect(log, ['show', 'add', 'pause', 'resume', 'quit']);
+      expect(log, [
+        'show',
+        'add',
+        'pause',
+        'resume',
+        'settings',
+        'failed',
+        'download a',
+        'quit',
+      ]);
     });
 
     test('the speed beside the icon follows its setting', () async {
-      final settings = await memorySettings();
-      final h = FakeTrayHost();
-      final t = StubThroughput();
-      final c = TrayCoordinator(
-        host: h,
-        throughput: t,
-        settings: settings,
-        onShow: () {},
-        onAdd: () {},
-        onPauseAll: () {},
-        onResumeAll: () {},
-        onQuit: () {},
-      );
-      t.set(active: 1, speed: 2048);
+      throughput.set(active: 1, speed: 2048);
       await flush();
-      expect(h.title, '2.00 KB/s');
+      expect(host.title, '2.00 KB/s');
       await settings.set(Keys.showSpeedInMenuBar, false);
       await flush();
-      expect(h.title, isNull);
+      expect(host.title, isNull);
       await settings.set(Keys.showSpeedInMenuBar, true);
       await flush();
-      expect(h.title, '2.00 KB/s');
-      t.set(active: 0);
+      expect(host.title, '2.00 KB/s');
+      throughput.set(active: 0);
       await flush();
-      expect(h.title, isNull);
-      await c.dispose();
+      expect(host.title, isNull);
     });
   });
 

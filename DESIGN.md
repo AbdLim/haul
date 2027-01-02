@@ -60,6 +60,14 @@ drawing once. Under Reduce Motion everything is a short fade.
   and on hover a button to find the file.
 - A waiting row does not animate. Nothing is happening yet.
 
+## The menu bar
+
+- A plain system menu, not a window of our own. Status first, then what needs a
+  look, then actions, with Quit last.
+- It names up to five running downloads and counts the rest. Lines with nothing
+  to say are left out rather than shown empty.
+- With its window closed Haul is not in the Dock.
+
 ## Settings
 
 - Panes are grouped by what someone came to change: the app, downloads, the

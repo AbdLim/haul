@@ -8,7 +8,7 @@ Press **⌘N**, or paste a link with **⌘V**, or drop a link onto the window. H
 
 - **Pause**, **Resume** and **Cancel** are on every unfinished row. Paused downloads carry on from where they stopped, even after you quit Haul.
 - If a connection drops, Haul retries by itself.
-- Closing the window does not stop anything. Haul stays in the menu bar; click its icon or the Dock icon to bring the window back. **⌘Q** quits, and asks first if downloads are running.
+- Closing the window does not stop anything. Haul leaves the Dock and stays in the menu bar. Click its icon to see progress, pause or resume everything, or press **Show Haul** to bring the window back. **⌘Q** quits, and asks first if downloads are running.
 
 ## Take over downloads from your browser
 

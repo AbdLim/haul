@@ -20,6 +20,7 @@ class SystemIntegration {
   SystemIntegration({
     required AppDependencies deps,
     required DownloadsCubit downloads,
+    required LiveCubit live,
     required ThroughputCubit throughput,
     required HaulCommands commands,
     required GlobalKey<NavigatorState> navigator,
@@ -43,8 +44,23 @@ class SystemIntegration {
       this.tray = TrayCoordinator(
         host: tray,
         throughput: throughput,
+        downloads: downloads,
+        live: live,
         settings: deps.settings,
         onShow: window.show,
+        onShowDownload: (id) {
+          window.show();
+          commands.showDownload(id);
+        },
+        onShowFailed: () {
+          window.show();
+          commands.showFailed();
+        },
+        onReveal: deps.platform.revealInFileManager,
+        onSettings: () {
+          window.show();
+          commands.openSettings();
+        },
         onAdd: () {
           window.show();
           commands.newDownload();

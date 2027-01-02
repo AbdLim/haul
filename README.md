@@ -46,7 +46,8 @@
    this once. If macOS says the app is damaged, run
    `xattr -dr com.apple.quarantine /Applications/Haul.app` in Terminal.
 3. Close the window whenever you like. Downloads keep running, and Haul stays
-   in the menu bar. Click its icon, or the Dock icon, to bring the window back;
+   in the menu bar, out of the Dock. Click its icon to see progress, pause or
+   resume everything, open Settings, or show the window again;
    Command-Q quits (it asks first if downloads are running).
 
 To add a download without a browser, press **Command-N** (or paste a link with

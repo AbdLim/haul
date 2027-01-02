@@ -94,6 +94,7 @@ class _HaulAppState extends State<HaulApp> {
       _system = SystemIntegration(
         deps: widget.deps,
         downloads: _downloads,
+        live: _live,
         throughput: _throughput,
         commands: _commands,
         navigator: _navigator,
