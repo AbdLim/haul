@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:download_engine/download_engine.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -30,11 +29,7 @@ class QuitGuard {
   bool _asking = false;
 
   int get _running => downloads.state.downloads
-      .where(
-        (d) =>
-            d.snapshot.status.isActive ||
-            d.snapshot.status == DownloadStatus.queued,
-      )
+      .where((d) => d.snapshot.status.isUnderway)
       .length;
 
   /// Called for every way of quitting (shortcut, Dock, menu bar icon).

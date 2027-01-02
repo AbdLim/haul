@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -7,6 +6,7 @@ import '../../app/cubits/browser_status_cubit.dart';
 import '../../app/dependencies.dart';
 import '../../app/theme/haul_theme.dart';
 import '../../data/setting_keys.dart';
+import '../settings/copy_token_button.dart';
 import '../settings/setting_builder.dart';
 
 /// Shown on a fresh install until a browser extension connects or the card is
@@ -47,7 +47,6 @@ class _Card extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = HaulTheme.of(context);
-    final settings = context.read<AppDependencies>().settings;
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         HaulSpace.m,
@@ -94,15 +93,7 @@ class _Card extends StatelessWidget {
               const SizedBox(height: HaulSpace.s),
               Row(
                 children: [
-                  HaulButton(
-                    label: 'Copy token',
-                    icon: HaulIcons.copy,
-                    kind: HaulButtonKind.primary,
-                    onPressed: () async {
-                      final token = await settings.ensureBridgeToken();
-                      await Clipboard.setData(ClipboardData(text: token));
-                    },
-                  ),
+                  const CopyTokenButton(kind: HaulButtonKind.primary),
                   const SizedBox(width: HaulSpace.s),
                   HaulButton(
                     label: 'Not now',

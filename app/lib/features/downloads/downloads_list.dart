@@ -1,4 +1,3 @@
-import 'package:download_engine/download_engine.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -68,9 +67,8 @@ class _DownloadsListState extends State<DownloadsList> {
 
   /// The hover button: pause what is running or waiting, resume the rest.
   void _toggle(StoredDownload d) {
-    final s = d.snapshot.status;
-    final running = s.isActive || s == DownloadStatus.queued;
-    runRowAction(context, running ? RowAction.pause : RowAction.resume, [d]);
+    final underway = d.snapshot.status.isUnderway;
+    runRowAction(context, underway ? RowAction.pause : RowAction.resume, [d]);
   }
 
   /// Space: pause what runs, or resume what is paused.

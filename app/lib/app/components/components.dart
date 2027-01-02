@@ -9,6 +9,7 @@ export 'confirm_dialog.dart';
 export 'context_menu.dart';
 export 'dialog.dart';
 export 'dropdown.dart';
+export 'field_label.dart';
 export 'haul_icon.dart';
 export 'markdown.dart';
 export 'menu.dart';

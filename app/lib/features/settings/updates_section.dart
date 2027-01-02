@@ -6,7 +6,6 @@ import '../../app/cubits/update_cubit.dart';
 import '../../app/theme/haul_theme.dart';
 import '../../data/setting_keys.dart';
 import '../updates/update_actions.dart';
-import 'general_pane.dart';
 import 'settings_widgets.dart';
 
 /// Settings, About: whether to look for updates, and a button to look now.
@@ -18,15 +17,12 @@ class UpdatesSection extends StatelessWidget {
     return SettingsSection(
       title: 'Updates',
       children: [
-        SettingsRow(
+        SettingsToggleRow(
+          settingKey: Keys.checkForUpdates,
           label: 'Check for updates automatically',
           help:
               'Once a day Haul asks GitHub whether a newer version exists. '
               'Nothing else is sent.',
-          control: SettingToggle(
-            settingKey: Keys.checkForUpdates,
-            label: 'Check for updates automatically',
-          ),
         ),
         BlocBuilder<UpdateCubit, UpdateState>(
           builder: (context, state) {

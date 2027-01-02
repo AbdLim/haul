@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math';
 
 import 'package:download_engine/download_engine.dart';
 import 'package:equatable/equatable.dart';
@@ -150,7 +149,7 @@ class AddDownloadCubit extends Cubit<AddDownloadState> {
        _existing = existing,
        _fallbackSaveDir = fallbackSaveDir,
        _rememberFolder = rememberFolder,
-       _newId = handoff != null ? (() => handoff.id) : (newId ?? _randomId),
+       _newId = handoff != null ? (() => handoff.id) : (newId ?? newDownloadId),
        source = handoff?.payload.source ?? source,
        super(const AddDownloadState()) {
     final other = _categoryFor('');
@@ -191,10 +190,6 @@ class AddDownloadCubit extends Cubit<AddDownloadState> {
 
   Timer? _timer;
   int _probeSeq = 0;
-
-  static final _rng = Random();
-  static String _randomId() =>
-      '${DateTime.now().microsecondsSinceEpoch}-${_rng.nextInt(1 << 32).toRadixString(36)}';
 
   static int _nearestChoice(int wanted) {
     var best = connectionChoices.first;

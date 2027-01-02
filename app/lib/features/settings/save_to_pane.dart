@@ -6,7 +6,6 @@ import '../../data/categories_repository.dart';
 import '../../data/setting_keys.dart';
 import 'chip_list_editor.dart';
 import 'folder_row.dart';
-import 'general_pane.dart';
 import 'setting_builder.dart';
 import 'settings_widgets.dart';
 
@@ -23,13 +22,10 @@ class SaveToPane extends StatelessWidget {
         SettingsSection(
           title: 'Folders',
           children: [
-            SettingsRow(
+            SettingsToggleRow(
+              settingKey: Keys.rememberLastFolderPerCategory,
               label: 'Remember the last folder for each category',
               help: 'A folder you pick in the Add dialog is used next time.',
-              control: SettingToggle(
-                settingKey: Keys.rememberLastFolderPerCategory,
-                label: 'Remember the last folder for each category',
-              ),
             ),
           ],
         ),

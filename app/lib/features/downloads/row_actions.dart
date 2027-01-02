@@ -19,8 +19,7 @@ enum RowAction {
   deleteFile,
 }
 
-bool _running(StoredDownload d) =>
-    d.snapshot.status.isActive || d.snapshot.status == DownloadStatus.queued;
+bool _running(StoredDownload d) => d.snapshot.status.isUnderway;
 
 /// The actions that make sense for [selection], in menu order. An action is
 /// offered if it applies to at least one selected download, and is then

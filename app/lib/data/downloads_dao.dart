@@ -119,8 +119,6 @@ class DownloadsDao extends DatabaseAccessor<HaulDatabase>
   /// segments changes.
   Stream<List<StoredDownload>> watchAll() => _watch(all);
 
-  Stream<StoredDownload?> watchOne(String id) => _watch(() => byId(id));
-
   /// Re-reads [read] whenever the downloads or segments tables change.
   /// Reads never overlap, and cancelling the subscription is immediate.
   Stream<T> _watch<T>(Future<T> Function() read) {

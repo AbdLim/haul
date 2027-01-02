@@ -119,7 +119,7 @@ class _ControlsState extends State<_Controls> {
     var anyResumable = false;
     for (final d in downloads.state.downloads) {
       final st = d.snapshot.status;
-      if (st.isActive || st == DownloadStatus.queued) anyRunning = true;
+      if (st.isUnderway) anyRunning = true;
       if (st.canResume && st != DownloadStatus.needsRefresh) {
         anyResumable = true;
       }

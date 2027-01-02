@@ -1,41 +1,16 @@
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../app/components/components.dart';
 import '../../app/cubits/browser_status_cubit.dart';
 import '../../app/dependencies.dart';
 import '../../app/platform_names.dart';
 import '../../app/theme/haul_theme.dart';
-import '../../data/setting_key.dart';
 import '../../data/setting_keys.dart';
 import '../../services/bridge/bridge_controller.dart';
+import 'copy_token_button.dart';
 import 'setting_builder.dart';
 import 'synced_text_field.dart';
 import 'settings_widgets.dart';
-
-/// A toggle bound to a boolean setting.
-class SettingToggle extends StatelessWidget {
-  const SettingToggle({
-    required this.settingKey,
-    required this.label,
-    super.key,
-  });
-
-  final SettingKey<bool> settingKey;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) => SettingBuilder<bool>(
-    settingKey: settingKey,
-    builder: (context, on) => HaulToggle(
-      value: on,
-      semanticLabel: label,
-      onChanged: (v) =>
-          context.read<AppDependencies>().settings.set(settingKey, v),
-    ),
-  );
-}
 
 class GeneralPane extends StatelessWidget {
   const GeneralPane({super.key});
@@ -52,55 +27,40 @@ class GeneralPane extends StatelessWidget {
         SettingsSection(
           title: 'Startup',
           children: [
-            SettingsRow(
+            SettingsToggleRow(
+              settingKey: Keys.launchAtLogin,
               label: 'Open Haul at login',
               help:
                   'Start Haul when you log in to your ${PlatformNames.computer}.',
-              control: SettingToggle(
-                settingKey: _launchAtLogin,
-                label: 'Open Haul at login',
-              ),
             ),
-            SettingsRow(
+            SettingsToggleRow(
+              settingKey: Keys.startHidden,
               label: 'Start hidden',
               help:
                   'Open with no window; Haul works from the '
                   '${PlatformNames.trayArea}.',
-              control: SettingToggle(
-                settingKey: _startHidden,
-                label: 'Start hidden',
-              ),
             ),
-            SettingsRow(
+            SettingsToggleRow(
+              settingKey: Keys.resumeOnLaunch,
               label: 'Resume downloads on launch',
               help: 'Carry on with downloads that were running when Haul quit.',
-              control: SettingToggle(
-                settingKey: _resumeOnLaunch,
-                label: 'Resume downloads on launch',
-              ),
             ),
-            SettingsRow(
+            SettingsToggleRow(
+              settingKey: Keys.keepAwake,
               label: 'Keep ${PlatformNames.computer} awake while downloading',
               help:
                   'Stops your ${PlatformNames.computer} sleeping until '
                   'downloads finish.',
-              control: SettingToggle(
-                settingKey: _keepAwake,
-                label: 'Keep ${PlatformNames.computer} awake while downloading',
-              ),
             ),
           ],
         ),
         SettingsSection(
           title: 'Browser integration',
           children: [
-            SettingsRow(
+            SettingsToggleRow(
+              settingKey: Keys.browserIntegrationEnabled,
               label: 'Take over downloads from browsers',
               help: 'Needs the Haul extension in your browser.',
-              control: SettingToggle(
-                settingKey: _browserIntegration,
-                label: 'Take over downloads from browsers',
-              ),
             ),
             SettingsRow(
               label: 'Status',
@@ -116,7 +76,7 @@ class GeneralPane extends StatelessWidget {
               help:
                   'The extension talks to Haul on this port, on this Mac only.',
               control: SettingBuilder<int>(
-                settingKey: _bridgePort,
+                settingKey: Keys.bridgePort,
                 builder: (context, port) => SizedBox(
                   width: 100,
                   child: SyncedTextField(
@@ -153,14 +113,7 @@ class GeneralPane extends StatelessWidget {
             SettingsRow(
               label: 'Pairing token',
               help: 'Paste it into the extension once to pair it.',
-              control: HaulButton(
-                label: 'Copy token',
-                icon: HaulIcons.copy,
-                onPressed: () async {
-                  final token = await settings.ensureBridgeToken();
-                  await Clipboard.setData(ClipboardData(text: token));
-                },
-              ),
+              control: const CopyTokenButton(),
             ),
           ],
         ),
@@ -168,10 +121,3 @@ class GeneralPane extends StatelessWidget {
     );
   }
 }
-
-final _launchAtLogin = Keys.launchAtLogin;
-final _startHidden = Keys.startHidden;
-final _resumeOnLaunch = Keys.resumeOnLaunch;
-final _keepAwake = Keys.keepAwake;
-final _browserIntegration = Keys.browserIntegrationEnabled;
-final _bridgePort = Keys.bridgePort;

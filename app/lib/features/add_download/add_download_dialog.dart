@@ -109,7 +109,7 @@ class _AddDownloadDialogState extends State<AddDownloadDialog> {
                 ),
                 const SizedBox(height: HaulSpace.s),
               ],
-              _Label('Link', theme),
+              const FieldLabel('Link'),
               HaulTextField(
                 controller: _url,
                 autofocus: true,
@@ -123,7 +123,7 @@ class _AddDownloadDialogState extends State<AddDownloadDialog> {
               _Below(text: s.urlError, color: c.danger, theme: theme),
               if (s.urlError == null) _Detected(state: s),
               const SizedBox(height: HaulSpace.m),
-              _Label('File name', theme),
+              const FieldLabel('File name'),
               HaulTextField(
                 controller: _name,
                 hint: cubit.effectiveName.isEmpty
@@ -141,7 +141,7 @@ class _AddDownloadDialogState extends State<AddDownloadDialog> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _Label('Category', theme),
+                        const FieldLabel('Category'),
                         HaulDropdown<int>(
                           width: 240,
                           value: s.categoryId,
@@ -158,7 +158,7 @@ class _AddDownloadDialogState extends State<AddDownloadDialog> {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _Label('Connections', theme),
+                      const FieldLabel('Connections'),
                       HaulDropdown<int>(
                         width: 120,
                         value: s.connections,
@@ -173,7 +173,7 @@ class _AddDownloadDialogState extends State<AddDownloadDialog> {
                 ],
               ),
               const SizedBox(height: HaulSpace.m),
-              _Label('Save to', theme),
+              const FieldLabel('Save to'),
               Row(
                 children: [
                   Expanded(
@@ -207,18 +207,6 @@ class _AddDownloadDialogState extends State<AddDownloadDialog> {
 /// A long folder path cut from the left, so the end, which says most, stays.
 String shortenPath(String path, {int max = 52}) =>
     path.length <= max ? path : '…${path.substring(path.length - (max - 1))}';
-
-class _Label extends StatelessWidget {
-  const _Label(this.text, this.theme);
-  final String text;
-  final HaulTheme theme;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 6),
-    child: Text(text, style: theme.text.caption),
-  );
-}
 
 class _Below extends StatelessWidget {
   const _Below({required this.text, required this.color, required this.theme});

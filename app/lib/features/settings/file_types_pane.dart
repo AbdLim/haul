@@ -1,7 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../app/components/components.dart';
 import '../../app/dependencies.dart';
 import '../../data/categories_repository.dart';
 import '../../data/setting_keys.dart';
@@ -10,17 +9,11 @@ import 'chip_list_editor.dart';
 import 'setting_builder.dart';
 import 'settings_widgets.dart';
 
+const _kib = 1024;
+const _mib = 1024 * _kib;
+
 class FileTypesPane extends StatelessWidget {
   const FileTypesPane({super.key});
-
-  static const _sizes = <int, String>{
-    0: 'Any size',
-    102400: '100 KB',
-    1048576: '1 MB',
-    5242880: '5 MB',
-    10485760: '10 MB',
-    52428800: '50 MB',
-  };
 
   @override
   Widget build(BuildContext context) {
@@ -55,20 +48,17 @@ class FileTypesPane extends StatelessWidget {
             SettingsRow(
               label: 'Smallest file to take over',
               help: 'Smaller downloads stay with the browser.',
-              control: SettingBuilder<int>(
+              control: SettingNumberDropdown(
                 settingKey: Keys.interceptMinBytes,
-                builder: (context, bytes) => HaulDropdown<int>(
-                  width: 140,
-                  items: [
-                    for (final e in {
-                      ..._sizes,
-                      if (!_sizes.containsKey(bytes)) bytes: _custom(bytes),
-                    }.entries)
-                      HaulDropdownItem(e.key, e.value),
-                  ],
-                  value: bytes,
-                  onChanged: (v) => settings.set(Keys.interceptMinBytes, v),
-                ),
+                choices: const [
+                  0,
+                  100 * _kib,
+                  _mib,
+                  5 * _mib,
+                  10 * _mib,
+                  50 * _mib,
+                ],
+                format: _size,
               ),
             ),
           ],
@@ -103,9 +93,12 @@ class FileTypesPane extends StatelessWidget {
     );
   }
 
-  static String _custom(int bytes) => bytes >= 1048576
-      ? '${(bytes / 1048576).toStringAsFixed(1)} MB'
-      : '${(bytes / 1024).round()} KB';
+  static String _size(int bytes) {
+    if (bytes == 0) return 'Any size';
+    if (bytes < _mib) return '${(bytes / _kib).round()} KB';
+    final mib = bytes / _mib;
+    return '${mib.toStringAsFixed(mib == mib.roundToDouble() ? 0 : 1)} MB';
+  }
 
   /// Turns "never take over" on or off for a host, keeping any connection cap
   /// it already has.

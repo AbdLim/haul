@@ -3,7 +3,6 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../features/add_download/browser_handoff.dart';
-
 import '../../features/settings/settings_pane.dart';
 
 /// Which of the two views fills the window.
@@ -19,10 +18,7 @@ enum StatusFilter {
 
   bool matches(DownloadStatus s) => switch (this) {
     StatusFilter.all => true,
-    StatusFilter.active =>
-      s == DownloadStatus.queued ||
-          s == DownloadStatus.probing ||
-          s == DownloadStatus.downloading,
+    StatusFilter.active => s.isUnderway,
     StatusFilter.paused => s == DownloadStatus.paused,
     StatusFilter.completed => s == DownloadStatus.completed,
     StatusFilter.failed =>

@@ -5,7 +5,6 @@ import '../../app/components/components.dart';
 import '../../app/dependencies.dart';
 import '../../app/theme/haul_theme.dart';
 import '../../data/setting_keys.dart';
-import 'general_pane.dart';
 import 'setting_builder.dart';
 import 'settings_widgets.dart';
 import 'synced_text_field.dart';
@@ -23,13 +22,10 @@ class DownloadsPane extends StatelessWidget {
         SettingsSection(
           title: 'Starting downloads',
           children: [
-            SettingsRow(
+            SettingsToggleRow(
+              settingKey: Keys.autoStartBrowserDownloads,
               label: 'Start browser downloads at once',
               help: 'Off shows the New download dialog first.',
-              control: SettingToggle(
-                settingKey: Keys.autoStartBrowserDownloads,
-                label: 'Start browser downloads at once',
-              ),
             ),
             SettingsRow(
               label: 'Downloads at the same time',

@@ -17,7 +17,6 @@ abstract final class Motion {
   static const viewSwitch = Duration(milliseconds: 220);
   static const complete = Duration(milliseconds: 500);
   static const segmentSplit = Duration(milliseconds: 250);
-  static const themeChange = Duration(milliseconds: 200);
 
   /// The most a reduced-motion animation may last.
   static const reduced = Duration(milliseconds: 120);

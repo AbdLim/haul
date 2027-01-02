@@ -7,8 +7,6 @@ import '../../app/dependencies.dart';
 import '../../app/theme/haul_theme.dart';
 import '../../data/setting_keys.dart';
 import '../../data/site_rules_repository.dart';
-import 'general_pane.dart';
-import 'setting_builder.dart';
 import 'settings_widgets.dart';
 
 const _kib = 1024;
@@ -19,8 +17,6 @@ class ConnectionPane extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final deps = context.read<AppDependencies>();
-    final settings = deps.settings;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -30,17 +26,9 @@ class ConnectionPane extends StatelessWidget {
             SettingsRow(
               label: 'Connections for each download',
               help: 'More connections are faster on most sites.',
-              control: SettingBuilder<int>(
+              control: SettingNumberDropdown(
                 settingKey: Keys.maxConnections,
-                builder: (context, n) => HaulDropdown<int>(
-                  width: 100,
-                  value: n,
-                  items: [
-                    for (final v in {1, 2, 4, 8, 16, n}.toList()..sort())
-                      HaulDropdownItem(v, '$v'),
-                  ],
-                  onChanged: (v) => settings.set(Keys.maxConnections, v),
-                ),
+                choices: const [1, 2, 4, 8, 16],
               ),
             ),
             SettingsRow(
@@ -68,33 +56,18 @@ class ConnectionPane extends StatelessWidget {
               help:
                   'How many times a failing download tries again. '
                   'Applies the next time Haul starts.',
-              control: SettingBuilder<int>(
+              control: SettingNumberDropdown(
                 settingKey: Keys.retryAttempts,
-                builder: (context, n) => HaulDropdown<int>(
-                  width: 100,
-                  value: n,
-                  items: [
-                    for (final v in {1, 3, 5, 8, 12, 20, n}.toList()..sort())
-                      HaulDropdownItem(v, '$v'),
-                  ],
-                  onChanged: (v) => settings.set(Keys.retryAttempts, v),
-                ),
+                choices: const [1, 3, 5, 8, 12, 20],
               ),
             ),
             SettingsRow(
               label: 'Give up on a silent connection after',
               help: 'Applies the next time Haul starts.',
-              control: SettingBuilder<int>(
+              control: SettingNumberDropdown(
                 settingKey: Keys.stallTimeoutSeconds,
-                builder: (context, n) => HaulDropdown<int>(
-                  width: 120,
-                  value: n,
-                  items: [
-                    for (final v in {10, 20, 30, 60, 120, n}.toList()..sort())
-                      HaulDropdownItem(v, '$v seconds'),
-                  ],
-                  onChanged: (v) => settings.set(Keys.stallTimeoutSeconds, v),
-                ),
+                choices: const [10, 20, 30, 60, 120],
+                format: (n) => '$n seconds',
               ),
             ),
           ],

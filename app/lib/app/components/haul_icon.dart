@@ -14,7 +14,6 @@ abstract final class HaulIcons {
   static const check = IconData(0xe182, fontFamily: _family);
   static const close = IconData(0xe4f6, fontFamily: _family);
   static const caretDown = IconData(0xe136, fontFamily: _family);
-  static const caretRight = IconData(0xe13a, fontFamily: _family);
   static const search = IconData(0xe30c, fontFamily: _family);
   static const link = IconData(0xe2e2, fontFamily: _family);
   static const pause = IconData(0xe39e, fontFamily: _family);

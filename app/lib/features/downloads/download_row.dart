@@ -277,7 +277,7 @@ class _Trailing extends StatelessWidget {
             runRowAction(context, RowAction.refreshLink, [download]),
       );
     }
-    final running = status.isActive || status == DownloadStatus.queued;
+    final running = status.isUnderway;
     final canToggle =
         onTogglePause != null &&
         status != DownloadStatus.needsRefresh &&

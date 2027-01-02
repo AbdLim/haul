@@ -189,7 +189,7 @@ class _DetailPanelState extends State<DetailPanel> {
                       style: theme.text.numericSecondary,
                     ),
                     const SizedBox(height: HaulSpace.m),
-                    _Label('Segments', theme),
+                    const FieldLabel('Segments'),
                     if (segments.isEmpty)
                       Text('Not started yet', style: theme.text.secondary)
                     else ...[
@@ -203,7 +203,7 @@ class _DetailPanelState extends State<DetailPanel> {
                     if (snap.status == DownloadStatus.downloading &&
                         connections.isNotEmpty) ...[
                       const SizedBox(height: HaulSpace.m),
-                      _Label('Connections', theme),
+                      const FieldLabel('Connections'),
                       for (var i = 0; i < connections.length; i++)
                         _ConnectionRow(
                           number: i + 1,
@@ -212,7 +212,7 @@ class _DetailPanelState extends State<DetailPanel> {
                         ),
                     ],
                     const SizedBox(height: HaulSpace.m),
-                    _Label('Link', theme),
+                    const FieldLabel('Link'),
                     Text(
                       snap.request.url.toString(),
                       maxLines: 4,
@@ -220,7 +220,7 @@ class _DetailPanelState extends State<DetailPanel> {
                       style: theme.text.body,
                     ),
                     const SizedBox(height: HaulSpace.m),
-                    _Label('Save to', theme),
+                    const FieldLabel('Save to'),
                     Text(
                       snap.finalPath ?? snap.request.saveDir,
                       maxLines: 3,
@@ -229,7 +229,7 @@ class _DetailPanelState extends State<DetailPanel> {
                     ),
                     if (snap.error != null) ...[
                       const SizedBox(height: HaulSpace.m),
-                      _Label('Problem', theme),
+                      const FieldLabel('Problem'),
                       Text(
                         plainError(snap.error),
                         style: theme.text.body.copyWith(color: c.danger),
@@ -275,18 +275,6 @@ class _Header extends StatelessWidget {
       ],
     );
   }
-}
-
-class _Label extends StatelessWidget {
-  const _Label(this.text, this.theme);
-  final String text;
-  final HaulTheme theme;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 6),
-    child: Text(text, style: theme.text.caption),
-  );
 }
 
 class _ConnectionRow extends StatelessWidget {
