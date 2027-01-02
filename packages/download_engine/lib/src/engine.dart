@@ -112,10 +112,10 @@ class DownloadEngine implements EngineApi {
     }
     // A restored download never starts by itself. Anything that was in
     // flight when the app last closed comes back paused.
-    final interrupted =
-        saved.status.isActive || saved.status == DownloadStatus.queued;
     final entry = _Entry(
-      interrupted ? saved.copyWith(status: DownloadStatus.paused) : saved,
+      saved.status.isUnderway
+          ? saved.copyWith(status: DownloadStatus.paused)
+          : saved,
     );
     _entries[id] = entry;
     _emit(entry.snapshot);

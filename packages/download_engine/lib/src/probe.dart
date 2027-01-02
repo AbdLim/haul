@@ -5,6 +5,7 @@ import 'models/download_error.dart';
 import 'models/download_request.dart';
 import 'models/network_config.dart';
 import 'request_headers.dart';
+import 'status_error.dart';
 
 class ProbeResult {
   const ProbeResult({
@@ -143,40 +144,8 @@ Future<_Response> _send(
 }
 
 ProbeResult _fromResponse(_Response r, Uri requested, {required bool ranged}) {
-  switch (r.status) {
-    case 401:
-      throw const DownloadError(
-        DownloadErrorCode.authRequired,
-        'This site needs a login',
-      );
-    case 403:
-      throw const DownloadError(
-        DownloadErrorCode.forbidden,
-        'The server refused access',
-      );
-    case 404:
-      throw const DownloadError(DownloadErrorCode.notFound, 'File not found');
-    case 407:
-      throw const DownloadError(
-        DownloadErrorCode.proxyAuth,
-        'The proxy needs a login',
-      );
-    case 410:
-      throw const DownloadError(DownloadErrorCode.gone, 'The link has expired');
-  }
-  if (r.status == 408 || r.status == 429 || r.status >= 500) {
-    throw DownloadError(
-      DownloadErrorCode.server,
-      'Server responded with ${r.status}',
-      retryable: true,
-    );
-  }
-  if (r.status != 200 && r.status != 206) {
-    throw DownloadError(
-      DownloadErrorCode.unknown,
-      'Unexpected response ${r.status}',
-    );
-  }
+  final refusal = statusError(r.status);
+  if (refusal != null) throw refusal;
 
   var base = requested;
   for (final hop in r.redirects) {

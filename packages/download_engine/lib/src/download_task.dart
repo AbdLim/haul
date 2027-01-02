@@ -294,6 +294,12 @@ class DownloadTask {
     return cap < own ? cap : own;
   }
 
+  static DownloadError _gaveUp(DownloadError last, int failures) =>
+      DownloadError(
+        last.code,
+        '${last.message} (gave up after $failures tries)',
+      );
+
   /// Waits out the backoff for failure number [failures], or until the
   /// task is told to stop.
   Future<void> _backoff(int failures) {
@@ -328,12 +334,7 @@ class DownloadTask {
       } on DownloadError catch (e) {
         if (_pauseRequested) return null;
         if (!e.retryable) rethrow;
-        if (++failures >= maxFailures) {
-          throw DownloadError(
-            e.code,
-            '${e.message} (gave up after $failures tries)',
-          );
-        }
+        if (++failures >= maxFailures) throw _gaveUp(e, failures);
         await _backoff(failures);
       }
     }
@@ -489,12 +490,7 @@ class DownloadTask {
           if (_runningLoops > _connectionLimit) return true;
         }
         if (segment.downloaded > before) failures = 0;
-        if (++failures >= maxFailures) {
-          throw DownloadError(
-            e.code,
-            '${e.message} (gave up after $failures tries)',
-          );
-        }
+        if (++failures >= maxFailures) throw _gaveUp(e, failures);
       } finally {
         _workers.remove(worker);
       }
@@ -547,12 +543,7 @@ class DownloadTask {
         return;
       } on DownloadError catch (e) {
         if (!e.retryable || _pauseRequested) rethrow;
-        if (++failures >= maxFailures) {
-          throw DownloadError(
-            e.code,
-            '${e.message} (gave up after $failures tries)',
-          );
-        }
+        if (++failures >= maxFailures) throw _gaveUp(e, failures);
         state
           ..downloaded = 0
           ..end = (_snapshot.totalBytes ?? 0) - 1;
