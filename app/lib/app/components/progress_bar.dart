@@ -83,7 +83,9 @@ class _HaulProgressBarState extends State<HaulProgressBar>
                 final width = box.maxWidth;
                 return Stack(
                   children: [
-                    Positioned.fill(child: ColoredBox(color: c.progressTrack)),
+                    Positioned.fill(
+                      child: ColoredBox(color: HaulTheme.of(context).selection),
+                    ),
                     if (value == null)
                       _Sweep(controller: _sheen, color: fill, width: width)
                     else
@@ -125,6 +127,7 @@ class _Sheen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final sheen = HaulTheme.of(context).sheen;
     return AnimatedBuilder(
       animation: controller,
       builder: (context, _) => DecoratedBox(
@@ -132,11 +135,7 @@ class _Sheen extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment(-2 + controller.value * 4, 0),
             end: Alignment(-1 + controller.value * 4, 0),
-            colors: const [
-              Color(0x00FFFFFF),
-              Color(0x38FFFFFF),
-              Color(0x00FFFFFF),
-            ],
+            colors: [sheen.withAlpha(0), sheen, sheen.withAlpha(0)],
           ),
         ),
       ),

@@ -102,6 +102,9 @@ class HaulTheme {
   /// surface colour is already the lightest one.
   Color get hoverFill => colors.textPrimary.withAlpha(0x0D);
 
+  /// The light that runs along a moving progress bar.
+  Color get sheen => const Color(0x38FFFFFF);
+
   /// What is chosen: a row, a filter, a settings pane.
   Color get selection => colors.textPrimary.withAlpha(isDark ? 0x1A : 0x14);
 

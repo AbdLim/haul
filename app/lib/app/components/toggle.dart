@@ -58,7 +58,7 @@ class HaulToggle extends StatelessWidget {
                     width: s.pressed ? 18 : 16,
                     height: 16,
                     decoration: BoxDecoration(
-                      color: value ? c.onAccent : c.textPrimary,
+                      color: value ? c.bgWindow : c.textPrimary,
                       borderRadius: BorderRadius.circular(8),
                     ),
                   ),
